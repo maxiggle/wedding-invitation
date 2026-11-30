@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1e070d" />
+    <meta name="robots" content="noindex" />
+    <title>You're Invited</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='17' r='8' fill='none' stroke='%23c9a24a' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='17' r='8' fill='none' stroke='%23c9a24a' stroke-width='2.5'/%3E%3C/svg%3E" />
+  </head>
+  <body data-state="loading">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="fade" aria-hidden="true"></canvas>
+
+    <!-- Text alternative for the 3D scene -->
+    <section id="summary" class="sr-only" aria-live="polite"></section>
+
+    <div id="ui">
+      <!-- Doors: hit target over the 3D seal, plus the greeting label -->
+      <div id="doors-ui" class="layer" inert>
+        <button id="seal-btn" class="anchored" type="button" aria-describedby="door-label">
+          <span class="sr-only">Open invitation</span>
+        </button>
+        <div id="door-label" class="anchored" aria-live="polite">
+          <span class="greet"></span>
+          <span class="cta">Click to Open Invitation</span>
+          <span class="preparing">Preparing…</span>
+        </div>
+      </div>
+
+      <!-- Stage -->
+      <div id="stage-ui" class="layer" inert>
+        <button id="view-invite" class="anchored round-btn labelled" type="button">
+          <span class="disc" data-icon="invite"></span>
+          <span class="label">View Invitation</span>
+        </button>
+      </div>
+
+      <!-- Invitation view -->
+      <div id="invite-ui" class="layer" inert>
+        <button id="close-invite" class="round-btn labelled top" type="button">
+          <span class="disc" data-icon="close"></span>
+          <span class="label">Close Invite</span>
+        </button>
+        <button id="card-hold" class="anchored" type="button" aria-label="Press and hold for a closer view of the invitation card"></button>
+        <div class="dock">
+          <button id="more-info" class="pill" type="button"><span data-icon="info"></span>View more wedding information</button>
+          <div class="icon-row">
+            <button class="round-btn labelled" data-sheet="gifts" type="button"><span class="disc" data-icon="gift"></span><span class="label">Gift Registry</span></button>
+            <button class="round-btn labelled" data-sheet="rsvp" type="button"><span class="disc" data-icon="rsvp"></span><span class="label">RSVP</span></button>
+            <button class="round-btn labelled" data-sheet="gallery" type="button"><span class="disc" data-icon="gallery"></span><span class="label">Gallery</span></button>
+          </div>
+        </div>
+      </div>
+
+      <button id="music-toggle" class="round-btn small" type="button" aria-pressed="true" hidden>
+        <span class="disc" data-icon="musicOn"></span><span class="sr-only">Music</span>
+      </button>
+    </div>
+
+    <div id="sheet-root"></div>
+
+    <div id="loader" role="status" aria-live="polite">
+      <div class="emblem"></div>
+      <p class="loader-title">Preparing your invitation</p>
+      <div class="bar" aria-hidden="true"><i></i></div>
+      <div class="error" hidden></div>
+    </div>
+
+    <noscript><p style="padding:2rem;font-family:serif">This invitation needs JavaScript and WebGL to open.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

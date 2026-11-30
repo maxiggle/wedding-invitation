@@ -1,0 +1,46 @@
+{
+  "slug": "adaeze-tobenna",
+  "partner1": "Adaeze",
+  "partner2": "Tobenna",
+  "initials": "AT",
+  "date": "2026-12-29T10:00:00+01:00",
+  "timeZone": "Africa/Lagos",
+  "ceremony": {
+    "name": "St. Mary's Catholic Church",
+    "area": "Ikoyi, Lagos",
+    "time": "10:00 AM",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=St+Mary%27s+Catholic+Church+Ikoyi+Lagos"
+  },
+  "reception": {
+    "name": "The Ivory Hall",
+    "area": "Victoria Island, Lagos",
+    "time": "2:00 PM",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Victoria+Island+Lagos"
+  },
+  "schedule": [
+    { "time": "10:00 AM", "item": "Holy Matrimony" },
+    { "time": "1:30 PM", "item": "Cocktails & photographs" },
+    { "time": "2:00 PM", "item": "Reception" },
+    { "time": "6:00 PM", "item": "After party" }
+  ],
+  "dressCode": { "note": "Formal. Ladies in champagne or wine; gentlemen in black.", "colors": ["#5a2a1f", "#d8c7a0", "#1c1c1c"] },
+  "story": "We met at a friend's birthday dinner in 2019, argued about jollof for an hour, and have not stopped talking since. Thank you for being part of our story.",
+  "contacts": [
+    { "name": "Chioma (Bride's sister)", "phone": "+2348000000001" },
+    { "name": "Emeka (Best man)", "phone": "+2348000000002" }
+  ],
+  "theme": { "accent": "#a51d4a", "doorVelvet": "#3b0a17", "gold": "#c9a24a" },
+  "couple": { "image": "couple.png", "heightM": 1.75, "exposure": 0, "temperature": 0, "saturation": 1 },
+  "rsvp": { "endpoint": "", "whatsapp": "2348000000000", "maxGuests": 4 },
+  "gifts": {
+    "note": "Your presence is our greatest gift. If you wish to bless us further:",
+    "accounts": [
+      { "bank": "Example Bank", "name": "Adaeze & Tobenna", "number": "0123456789" },
+      { "bank": "Sample Trust", "name": "Tobenna Okafor", "number": "9876543210" }
+    ],
+    "registries": [ { "name": "Our wishlist", "url": "https://example.com/registry" } ]
+  },
+  "gallery": ["gallery/1.jpg", "gallery/2.jpg", "gallery/3.jpg", "gallery/4.jpg", "gallery/5.jpg", "gallery/6.jpg"],
+  "uploadUrl": "",
+  "music": ""
+}

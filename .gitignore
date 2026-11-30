@@ -1,0 +1,9 @@
+node_modules/
+web/dist/
+qa/out/
+.venv
+.venv/
+__pycache__/
+*.blend1
+blender/cache/
+blender/out/

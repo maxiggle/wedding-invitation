@@ -1,0 +1,86 @@
+[
+ {
+  "engine": "chromium",
+  "viewport": "desktop",
+  "continuity": {
+   "frames": 637,
+   "maxStep_cm": "23.87",
+   "stepAt": "toInvite/→S3@12.80s",
+   "maxDeltaV_cm_per_frame": "7.464",
+   "dvAt": "toInvite/→S3@17.87s"
+  },
+  "interruption": {
+   "frames": 102,
+   "maxStep_cm": "13.67",
+   "stepAt": "toStage/→S2@19.80s",
+   "maxDeltaV_cm_per_frame": "4.301",
+   "dvAt": "toStage/→S2@18.67s"
+  },
+  "coupleMaxViewAngle": "10.8° at toInvite/→S3@12.80s",
+  "coupleMaxViewAngleIdle": "5.2",
+  "idle": {
+   "minSpeed_cm_s": "3.13",
+   "maxSpeed_cm_s": "12.35",
+   "frontVsBackdropParallax_px": "165"
+  },
+  "stageInfo": {
+   "state": "stage",
+   "shot": "S2",
+   "tier": "high",
+   "cam": [
+    0.447,
+    1.291,
+    3.7
+   ],
+   "fov": 38,
+   "focus": 4.922,
+   "bokeh": 1.6,
+   "coupleAngle": 5.2,
+   "drawCalls": 93
+  },
+  "drawCallsStage": 93,
+  "errors": []
+ },
+ {
+  "engine": "chromium",
+  "viewport": "phone",
+  "continuity": {
+   "frames": 637,
+   "maxStep_cm": "23.87",
+   "stepAt": "toInvite/→S3@12.80s",
+   "maxDeltaV_cm_per_frame": "7.464",
+   "dvAt": "toInvite/→S3@17.87s"
+  },
+  "interruption": {
+   "frames": 102,
+   "maxStep_cm": "13.67",
+   "stepAt": "toStage/→S2@19.80s",
+   "maxDeltaV_cm_per_frame": "4.301",
+   "dvAt": "toStage/→S2@18.67s"
+  },
+  "coupleMaxViewAngle": "5.7° at flyback/→S2@3.30s",
+  "coupleMaxViewAngleIdle": "5.2",
+  "idle": {
+   "minSpeed_cm_s": "3.13",
+   "maxSpeed_cm_s": "12.35",
+   "frontVsBackdropParallax_px": "78"
+  },
+  "stageInfo": {
+   "state": "stage",
+   "shot": "S2",
+   "tier": "high",
+   "cam": [
+    0.447,
+    1.291,
+    3.7
+   ],
+   "fov": 68.55,
+   "focus": 4.922,
+   "bokeh": 1.6,
+   "coupleAngle": 5.2,
+   "drawCalls": 91
+  },
+  "drawCallsStage": 91,
+  "errors": []
+ }
+]
