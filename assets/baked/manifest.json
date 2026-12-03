@@ -10,6 +10,14 @@
   ],
   "spp": 128
  },
+ "flowers_FL": {
+  "corners": 579030,
+  "file": "flowers_FL.npz",
+  "hash": "bf1b0b5cf1bf4229",
+  "kind": "vcol",
+  "max": 0.8996166586875916,
+  "spp": 128
+ },
  "nightstand": {
   "file": "nightstand.exr",
   "hash": "6b367917ba98e487",
