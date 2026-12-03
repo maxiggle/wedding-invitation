@@ -163,8 +163,8 @@ def build_rug(lay, col):
     cx = rs.uniform(-sx / 2, sx / 2, nclump)
     cy = rs.uniform(-sz / 2, sz / 2, nclump)
     lean_az = rs.uniform(0, 2 * np.pi, nclump)
-    lean = rs.uniform(0.35, 1.0, nclump)
-    ln = rs.uniform(0.038, 0.06, nclump)
+    lean = rs.uniform(0.2, 0.8, nclump)               # high pile: fluffier, more upright yarns
+    ln = rs.uniform(0.05, 0.085, nclump)
     n = nclump * per
     ox = np.repeat(cx, per) + rs.normal(0, 0.0022, n)
     oy = np.repeat(cy, per) + rs.normal(0, 0.0022, n)
@@ -186,7 +186,7 @@ def build_rug(lay, col):
     cv.attributes["position"].data.foreach_set("vector", pts.ravel())
     if "radius" not in cv.attributes:
         cv.attributes.new("radius", "FLOAT", "POINT")
-    cv.attributes["radius"].data.foreach_set("value", np.tile(np.linspace(0.0011, 0.0005, P, dtype=np.float32), n))
+    cv.attributes["radius"].data.foreach_set("value", np.tile(np.linspace(0.0013, 0.0006, P, dtype=np.float32), n))
     cv.materials.append(M.get("rug_fibre"))
     fib = link(bpy.data.objects.new("rug_fibres", cv), col)
     fib.location = base.location
@@ -195,15 +195,14 @@ def build_rug(lay, col):
 
 
 # ----------------------------------------------------------------------------- vases
-URN_PROFILE = [(0.0, 0.0), (0.62, 0.0), (0.66, 0.02), (0.62, 0.05), (0.42, 0.08), (0.3, 0.14), (0.26, 0.3),
-               (0.3, 0.42), (0.46, 0.55), (0.74, 0.7), (0.92, 0.82), (0.97, 0.9), (0.92, 0.95), (1.0, 0.97),
-               (1.08, 1.0), (1.02, 1.01), (0.92, 0.99)]
+# Short floor vase: foot, gently flaring body, rolled lip, inner wall going down into the mouth.
+VASE_PROFILE = [(0.0, 0.0), (0.78, 0.0), (0.84, 0.015), (0.8, 0.05), (0.83, 0.2), (0.9, 0.5), (0.98, 0.8),
+                (1.03, 0.93), (1.06, 0.975), (1.03, 1.0), (0.95, 0.995), (0.9, 0.95), (0.86, 0.7)]
 
 
-def urn(name, o, col):
+def vase(name, o, col):
     H, R = o["height"], o["radius"]
-    prof = [(r * R, h * H) for r, h in URN_PROFILE]
-    v, f, uv = lathe(prof, 72)
+    v, f, uv = lathe([(r * R, h * H) for r, h in VASE_PROFILE], 72)
     ob = mesh_object(name, v, f, col, mat=M.get("urn"), uvs=uv)
     ob.location = L(o["pos"])
     sub = ob.modifiers.new("Subsurf", "SUBSURF")
@@ -220,11 +219,13 @@ def build_flowers(lay, col):
     protos = F.Protos(proto_col)
     dens = 0.7 if PREVIEW else 1.0
     n = 0
-    for vase, flw in (("standFL_vase", "standFL_flw"), ("standFR_vase", "standFR_flw"),
-                      ("rearL_vase", "rearL_flw"), ("rearR_vase", "rearR_flw")):
-        urn(vase, o[vase], col)
+    for vs, flw in (("standFL_vase", "standFL_flw"), ("standFR_vase", "standFR_flw"),
+                    ("rearL_vase", "rearL_flw"), ("rearR_vase", "rearR_flw")):
+        v = o[vs]
+        vase(vs, v, col)
         f = o[flw]
-        n += F.arrangement(protos, col, L(f["pos"]), f["radius"], seed=hash_name(flw), density=dens)
+        mouth = L(v["pos"]) + Vector((0, 0, v["height"] * 0.97))
+        n += F.upright(protos, col, mouth, f["height"], f["radius"], seed=hash_name(flw), density=dens)
     print(f"  arrangements: {n} blooms placed")
     return protos
 
@@ -421,7 +422,7 @@ def build_lights(lay, col):
 
     # Key: sun through a window (the gobo) → crisp-but-soft diagonal streaks.
     sun_d = bpy.data.lights.new("key_sun", "SUN")
-    sun_d.energy = 5.0
+    sun_d.energy = 4.0
     sun_d.color = warm
     sun_d.angle = math.radians(1.4)
     sun = link(bpy.data.objects.new("key_sun", sun_d), col)
@@ -435,7 +436,7 @@ def build_lights(lay, col):
     area_d = bpy.data.lights.new("key_soft", "AREA")
     area_d.shape = "RECTANGLE"
     area_d.size, area_d.size_y = 3.0, 3.0
-    area_d.energy = 650
+    area_d.energy = 900
     area_d.color = warm
     area = link(bpy.data.objects.new("key_soft", area_d), col)
     area.location = patch - key_dir * 7.5
@@ -445,8 +446,8 @@ def build_lights(lay, col):
     fill_d = bpy.data.lights.new("fill", "AREA")
     fill_d.shape = "RECTANGLE"
     fill_d.size, fill_d.size_y = 4.0, 3.0
-    fill_d.energy = 260
-    fill_d.color = kelvin_rgb(7000)
+    fill_d.energy = 560
+    fill_d.color = kelvin_rgb(6500)
     fill = link(bpy.data.objects.new("fill", fill_d), col)
     fill.location = L((-4.0, 2.4, 5.0))
     look_at(fill, L((0, 1.1, -1.5)))
@@ -455,8 +456,8 @@ def build_lights(lay, col):
     w = bpy.data.worlds.new("world")
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
-    bg.inputs["Color"].default_value = hex_rgba("#a39a90")
-    bg.inputs["Strength"].default_value = 0.3
+    bg.inputs["Color"].default_value = hex_rgba("#ddd8d0")    # bright, airy ambient (high-key look)
+    bg.inputs["Strength"].default_value = 0.9
     bpy.context.scene.world = w
 
 

@@ -11,6 +11,7 @@ cached (keyed by a hash of the inputs) so build_scene.py can reuse it.
 from __future__ import annotations
 
 import sys
+import math
 import time
 
 import bpy
@@ -20,14 +21,15 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
 from common import CACHE, L, load_layout, params_hash, reset_scene  # noqa: E402
 
 NU, NV = 150, 34          # resolution along the span / across the fabric width
-FRAMES = 90
-VERSION = 3               # bump to invalidate caches when the algorithm changes
+FRAMES = 40
+VERSION = 5               # bump to invalidate caches when the algorithm changes
 
 
 def swag_params(name: str, o: dict) -> dict:
     return {
         "name": name, "version": VERSION, "pos": o["pos"], "span": o["span"], "sag": o["sag"],
-        "fabric_len": o["span"] * (1.18 + 0.12 * o["sag"]), "fabric_w": 1.5 + 0.4 * o["sag"],
+        # A narrow strip with plenty of slack hangs as a festoon with folds (a wide one hangs as a flat sheet).
+        "fabric_len": o["span"] * (1.3 + 0.15 * o["sag"]), "fabric_w": 0.85 + 0.25 * o["sag"],
         "gather_h": 0.16, "seed": sum(map(ord, name)) * 7919 % 1000,
     }
 
@@ -42,24 +44,28 @@ def simulate(p: dict):
     span, Lf, W = p["span"], p["fabric_len"], p["fabric_w"]
     rs = np.random.default_rng(p["seed"])
 
-    flat, start, faces, pin = [], [], [], []
+    # Festoon with folds: the fabric's width is gathered to a bundle at each pinned end and opens up
+    # toward the middle; folds run end to end and converge into the gathers (deepest near the ends).
+    # This shape is also the cloth's rest shape, so the sim adds sag and settling but keeps the folds.
+    sag, g = p["sag"], p["gather_h"]
+    nf = 5 + int(rs.integers(0, 2))
+    phase = rs.uniform(0, 2 * math.pi)
+    start, faces, pin = [], [], []
     for j in range(NV + 1):
-        v = j / NV                       # 0 = top edge, 1 = bottom edge of the fabric
+        v = j / NV                       # 0 = top edge, 1 = bottom edge
         for i in range(NU + 1):
             u = i / NU
-            # Rest shape: flat strip (length Lf, width W) hanging in the XZ plane.
-            flat.append(((u - 0.5) * Lf, 0.0, -v * W))
-            # Start shape: ends gathered into a small bundle at the corners, middle already sagging.
-            end = min(u, 1 - u) * 2      # 0 at the ends, 1 in the middle
-            g = 0.1 + 0.9 * min(1.0, end * 3.0) ** 1.4
+            sn = math.sin(math.pi * u)
+            w = g + (W - g) * sn ** 0.7
             x = (u - 0.5) * span
-            z = -v * W * g * 0.5 - p["sag"] * 0.55 * (1 - (2 * u - 1) ** 2)
-            y = -0.05 * (1 - (2 * u - 1) ** 2) * v + rs.normal(0, 0.002)
+            z = -sn * sag * (0.3 + 0.7 * v) - v * w * 0.35
+            amp = 0.018 + 0.05 * (1 - sn) ** 1.5
+            y = amp * math.sin(2 * math.pi * nf * v + phase + 0.6 * math.sin(3 * u)) - 0.14 * sn * v
+            y += rs.normal(0, 0.0015)
             if i <= 1 or i >= NU - 1:
-                z = -v * p["gather_h"]
-                x = (-0.5 if u < 0.5 else 0.5) * span
                 pin.append(j * (NU + 1) + i)
             start.append((x, y, z))
+    flat = start
     w = NU + 1
     for j in range(NV):
         for i in range(NU):
@@ -72,7 +78,7 @@ def simulate(p: dict):
     bpy.context.scene.collection.objects.link(ob)
     ob.location = centre
     ob.shape_key_add(name="Basis")
-    flat_key = ob.shape_key_add(name="Flat")
+    flat_key = ob.shape_key_add(name="Rest")
     for k, co in enumerate(flat):
         flat_key.data[k].co = co
     vg = ob.vertex_groups.new(name="pin")
@@ -91,7 +97,7 @@ def simulate(p: dict):
     s.tension_stiffness = 12
     s.compression_stiffness = 6
     s.shear_stiffness = 4
-    s.bending_stiffness = 0.25
+    s.bending_stiffness = 0.08
     s.vertex_group_mass = "pin"
     s.rest_shape_key = flat_key
     s.shrink_min = 0.0

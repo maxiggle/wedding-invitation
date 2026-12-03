@@ -34,11 +34,12 @@ DROP = {"stem"}                     # material names never seen inside a dense d
 # Each resampled face is also wound so its normal points at the side people see
 # (the bake lights the side the normal faces): rose petals away from the bloom
 # axis, anthurium spathes and fern leaflets toward local +Z (the spadix / sky side).
-FACING = {"rose": "radial", "anthurium": "up", "fern": "up"}
+FACING = {"rose": "radial", "anthurium": "up", "fern": "up", "leaf": "up"}
 GRIDS = {
     "rose": (6, 6, 2, 2, 8),          # 30 petals 6×6 → outer 22 at 3×3 (inner bud petals are hidden)
     "anthurium": (40, 10, 4, 2, 0),   # spathe 40×10 → 10×5
     "fern": (2, 10, 1, 2, 0),         # leaflets 2×10 → 2×5
+    "leaf": (2, 16, 1, 2, 0),         # long cascading blades 2×16 → 2×8
 }
 
 
@@ -51,7 +52,7 @@ ARRANGEMENTS = {"standFL_flw": hash_name("standFL_flw"), "standFR_flw": hash_nam
 
 
 def instances(seed: int) -> list:
-    pat = re.compile(rf"^(rose|anth|gyp|nsgyp|fern|pampasS|pampasP)_{seed}_\d+$|^core_{seed}$")
+    pat = re.compile(rf"^(rose|anth|gyp|nsgyp|fern|blade|pampasS|pampasP)_{seed}_\d+$|^core_{seed}$")
     return [o for o in bpy.data.objects if pat.match(o.name)]
 
 

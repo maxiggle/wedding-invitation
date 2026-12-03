@@ -269,6 +269,27 @@ def gyp(seed: int, col) -> bpy.types.Object:
     return b.build(f"proto_gyp_{seed}", col)
 
 
+def blade(seed: int, col) -> bpy.types.Object:
+    """Long, narrow arching leaf: base at the origin, runs along +Y, arches down (−Z)."""
+    r = rng(seed)
+    Lb = 0.5 * r.uniform(0.85, 1.2)
+    Wb = 0.03 * r.uniform(0.8, 1.2)
+    arch = r.uniform(0.35, 0.6)
+    twist = r.uniform(-0.5, 0.5)
+    b = MeshBuilder()
+
+    def pt(u, v):
+        across = (u * 2 - 1) * Wb / 2 * math.sin(math.pi * (0.06 + 0.94 * v)) ** 0.6
+        y = Lb * v
+        z = -arch * Lb * v * v
+        a = twist * v
+        fold = 0.004 * (1 - (u * 2 - 1) ** 2)           # shallow midrib fold
+        return (across * math.cos(a), y, z + across * math.sin(a) + fold)
+
+    b.grid(pt, 2, 16, M.get("leaf"))
+    return b.build(f"proto_blade_{seed}", col)
+
+
 # ------------------------------------------------------------------ arrangements
 class Protos:
     def __init__(self, col):
@@ -277,6 +298,7 @@ class Protos:
         self.pampas = [pampas(s, col) for s in (21, 22)]
         self.fern = [fern(s, col) for s in (31, 32, 33)]
         self.gyp = [gyp(s, col) for s in (41, 42, 43)]
+        self.blade = [blade(s, col) for s in (51, 52, 53)]
 
 
 def _place(proto, col, loc: Vector, rot: Quaternion, scale: float, name: str):
@@ -366,3 +388,85 @@ def gyp_vase(protos: Protos, col, mouth: Vector, seed: int, count: int = 16, spr
         d = Vector((math.cos(a) * r.uniform(0.2, 0.9), math.sin(a) * r.uniform(0.2, 0.9), 1)).normalized()
         q = Vector((0, 0, 1)).rotation_difference(d) @ Quaternion((0, 0, 1), r.uniform(0, 6.3))
         _place(r.choice(protos.gyp), col, mouth + d * 0.13, q, r.uniform(0.75, 1.0) * spread / 0.12, f"nsgyp_{seed}_{i}")
+
+
+def upright(protos: Protos, col, mouth: Vector, height: float, radius: float, seed: int, density: float = 1.0) -> int:
+    """Tall upright arrangement rising out of a short vase (teardrop column), with greenery and
+    pampas cascading over the rim so it reads as planted in the vase, not perched on it.
+
+    mouth: centre of the vase mouth. height: from the mouth to the top. radius: widest half-width.
+    """
+    r = rng(seed)
+    H, R = height, radius
+    mouth_r = R * 0.42
+
+    def prof(t):                      # half-width of the teardrop at height fraction t
+        return mouth_r + (R - mouth_r) * math.sin(math.pi * min(1.0, t / 0.62) / 2) ** 0.8 if t < 0.62 else \
+            R * math.cos((t - 0.62) / 0.38 * math.pi / 2) ** 0.55
+
+    # Blooms over the teardrop surface (area-weighted rows, golden-angle around).
+    n = int(240 * density * (R / 0.33) * (H / 0.85))
+    golden = math.pi * (3 - 5 ** 0.5)
+    placed = 0
+    for i in range(n):
+        t = 0.06 + 0.94 * ((i + 0.5) / n) ** 0.85
+        a = i * golden + r.uniform(-0.1, 0.1)
+        w = prof(t)
+        dw = (prof(min(1, t + 0.02)) - prof(max(0, t - 0.02))) / (0.04 * H)
+        nrm = Vector((math.cos(a), math.sin(a), -dw)).normalized()
+        if t > 0.9:
+            nrm = (nrm + Vector((0, 0, (t - 0.9) * 8))).normalized()
+        pos = mouth + Vector((w * math.cos(a), w * math.sin(a), t * H))
+        k = r.random()
+        if k < 0.38:
+            _place(r.choice(protos.anthurium), col, pos + nrm * r.uniform(0.0, 0.03), _orient(nrm, r, 0.4),
+                   r.uniform(0.95, 1.2), f"anth_{seed}_{i}")
+        elif k < 0.78:
+            _place(r.choice(protos.rose), col, pos + nrm * r.uniform(-0.015, 0.01), _orient(nrm, r),
+                   r.uniform(0.85, 1.1), f"rose_{seed}_{i}")
+        else:
+            _place(r.choice(protos.gyp), col, pos - nrm * 0.02, _orient(nrm, r, 0.3), r.uniform(0.55, 0.8), f"gyp_{seed}_{i}")
+        placed += 1
+    # Inner body: shadowed foliage glimpsed between blooms, running down into the vase mouth.
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1, location=mouth + Vector((0, 0, H * 0.42)))
+    core = bpy.context.object
+    for c in core.users_collection:
+        c.objects.unlink(core)
+    link(core, col)
+    core.name = f"core_{seed}"
+    core.scale = (R * 0.62, R * 0.62, H * 0.44)
+    core.data.materials.append(M.get("foliage_core"))
+    # Greenery spilling over the rim: long blades and ferns, outward and down, a few rising at the back.
+    nb = int(32 * density * R / 0.33)
+    for i in range(nb):
+        a = 2 * math.pi * i / nb + r.uniform(-0.25, 0.25)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        down = r.uniform(0.15, 0.75) if i % 5 else -r.uniform(0.6, 1.1)     # every 5th rises
+        d = (out + Vector((0, 0, -down))).normalized()
+        q = Vector((0, 1, 0)).rotation_difference(d) @ Quaternion((0, 1, 0), r.uniform(-0.4, 0.4))
+        base = mouth + out * mouth_r * 0.9 + Vector((0, 0, r.uniform(0.0, 0.06) + (0.25 * H if down < 0 else 0)))
+        _place(r.choice(protos.blade), col, base, q, r.uniform(0.8, 1.15) * (H / 0.85) ** 0.6, f"blade_{seed}_{i}")
+    nf = int(13 * density * R / 0.33)
+    for i in range(nf):
+        a = 2 * math.pi * (i + 0.5) / nf + r.uniform(-0.3, 0.3)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        q = Vector((0, 1, 0)).rotation_difference(out) @ Quaternion((0, 1, 0), r.uniform(-0.4, 0.4))
+        _place(r.choice(protos.fern), col, mouth + out * mouth_r + Vector((0, 0, 0.04)), q,
+               r.uniform(0.95, 1.25) * (H / 0.85) ** 0.6, f"fern_{seed}_{i}")
+    # Pampas: sprays sweeping out and down at the base, a few standing up out of the top.
+    npm = int(15 * density * R / 0.33)
+    for i in range(npm):
+        a = 2 * math.pi * i / npm + r.uniform(-0.3, 0.3)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        if i % 3 == 2:
+            d = (out * 0.45 + Vector((0, 0, 1))).normalized()
+            base = mouth + Vector((0, 0, H * 0.55)) + out * R * 0.4
+        else:
+            d = (out + Vector((0, 0, -r.uniform(0.1, 0.6)))).normalized()
+            base = mouth + out * mouth_r * 0.8 + Vector((0, 0, 0.05))
+        q = Vector((0, 0, 1)).rotation_difference(d)
+        stem, plume = r.choice(protos.pampas)
+        s_ = r.uniform(0.95, 1.3) * (H / 0.85) ** 0.6
+        _place(stem, col, base + d * 0.38 * s_, q, s_, f"pampasS_{seed}_{i}")
+        _place(plume, col, base + d * 0.38 * s_, q, s_, f"pampasP_{seed}_{i}")
+    return placed

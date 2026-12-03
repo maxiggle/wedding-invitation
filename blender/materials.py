@@ -77,26 +77,26 @@ def _mk_floor():
 
 
 def _mk_wall():
-    m, b, nt = _principled("wall", "#9b8f83", Roughness=0.9)
+    m, b, nt = _principled("wall", "#d6d0c6", Roughness=0.9)
     return m
 
 
 def _mk_ceiling():
-    return _principled("ceiling", "#4a423b", Roughness=0.95)[0]
+    return _principled("ceiling", "#cdc6bb", Roughness=0.95)[0]
 
 
 def _mk_curtain():
     # Sheer ivory satin: soft sheen + a little light passing through the folds.
-    m, b, nt = _principled("curtain", "#efe7d9", Roughness=0.34, Sheen_Weight=0.7, Sheen_Roughness=0.28,
+    m, b, nt = _principled("curtain", "#f6f3ee", Roughness=0.34, Sheen_Weight=0.7, Sheen_Roughness=0.28,
                            Specular_IOR_Level=0.35, Subsurface_Weight=0.08)
     b.inputs["Sheen Tint"].default_value = (1, 0.97, 0.92, 1)
-    _tint_variation(nt, b, "#efe7d9", 0.03, 0.6)
+    _tint_variation(nt, b, "#f6f3ee", 0.03, 0.6)
     _noise_bump(nt, b, 900, 0.04, 0.0005)  # weave
     return m
 
 
 def _mk_swag():
-    m, b, nt = _principled("swag", "#f4ede1", Roughness=0.45, Sheen_Weight=0.9, Sheen_Roughness=0.35,
+    m, b, nt = _principled("swag", "#f8f5f0", Roughness=0.45, Sheen_Weight=0.9, Sheen_Roughness=0.35,
                            Specular_IOR_Level=0.3, Subsurface_Weight=0.12)
     b.inputs["Sheen Tint"].default_value = (1, 0.97, 0.93, 1)
     _noise_bump(nt, b, 1200, 0.04, 0.0004)
@@ -104,22 +104,22 @@ def _mk_swag():
 
 
 def _mk_rug_base():
-    m, b, nt = _principled("rug_base", "#e6dccd", Roughness=0.9, Sheen_Weight=0.6)
+    m, b, nt = _principled("rug_base", "#eeeae4", Roughness=0.9, Sheen_Weight=0.6)
     _noise_bump(nt, b, 400, 0.3, 0.002)
     return m
 
 
 def _mk_rug_fibre():
-    m, b, nt = _principled("rug_fibre", "#f1eadf", Roughness=0.62, Sheen_Weight=0.8, Sheen_Roughness=0.4,
+    m, b, nt = _principled("rug_fibre", "#f8f6f2", Roughness=0.62, Sheen_Weight=0.8, Sheen_Roughness=0.4,
                            Specular_IOR_Level=0.3)
-    _tint_variation(nt, b, "#f1eadf", 0.05, 25)
+    _tint_variation(nt, b, "#f8f6f2", 0.05, 25)
     return m
 
 
 # --- vases / furniture -------------------------------------------------------
 def _mk_urn():
-    m, b, nt = _principled("urn", "#e8dcc7", Roughness=0.32, Coat_Weight=0.25, Coat_Roughness=0.2)
-    _tint_variation(nt, b, "#e8dcc7", 0.04, 4)
+    m, b, nt = _principled("urn", "#efe8dc", Roughness=0.32, Coat_Weight=0.25, Coat_Roughness=0.2)
+    _tint_variation(nt, b, "#efe8dc", 0.04, 4)
     _noise_bump(nt, b, 120, 0.04)
     return m
 
@@ -229,6 +229,14 @@ def _mk_foliage_core():
     m, b, nt = _principled("foliage_core", "#434a33", Roughness=0.8)
     _tint_variation(nt, b, "#434a33", 0.25, 18)
     _noise_bump(nt, b, 40, 0.6, 0.01, 4)
+    return m
+
+
+def _mk_leaf():
+    # Glossy deep-green blades (palm / ruscus-like) that spill over the vase rim.
+    m, b, nt = _principled("leaf", "#3d5631", Roughness=0.34, Coat_Weight=0.2, Coat_Roughness=0.25)
+    _tint_variation(nt, b, "#3d5631", 0.14, 9)
+    _translucent(nt, b, "#6f8f3a", 0.15)
     return m
 
 
