@@ -155,8 +155,16 @@ def prepare_env():
     for n in ("couple_lookdev",):
         if n in bpy.data.objects:
             bpy.data.objects.remove(bpy.data.objects[n])
-    if "card" in bpy.data.objects and "card_paper" in bpy.data.materials:
-        bpy.data.objects["card"].data.materials[0] = bpy.data.materials["card_paper"]
+    if "card" in bpy.data.objects:
+        # Plain paper: drop the look-dev text image (the runtime draws the text over the bake).
+        for slot in bpy.data.objects["card"].material_slots:
+            nt = slot.material.node_tree
+            bsdf = nt.nodes.get("Principled BSDF")
+            for n in [n for n in nt.nodes if n.type == "TEX_IMAGE"]:
+                nt.nodes.remove(n)
+            for lk in [lk for lk in nt.links if lk.to_socket == bsdf.inputs["Base Color"]]:
+                nt.links.remove(lk)
+            bsdf.inputs["Base Color"].default_value = (0.939, 0.905, 0.823, 1)   # #f8f4ea, linear
     sc = bpy.context.scene
     cy = sc.cycles
     cy.device = "CPU"
