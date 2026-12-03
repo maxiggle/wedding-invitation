@@ -4,8 +4,8 @@ The look-dev arrangements are ~4 M triangles of linked duplicates. For the web
 each arrangement becomes ONE mesh whose lighting is baked into per-corner
 vertex colours (no texture atlas for thousands of blooms):
 
-- roses, anthuriums, ferns: decimated prototype LODs; the stems hidden inside
-  the dome are dropped;
+- roses, anthuriums, ferns: their petal / spathe / leaflet grids resampled at a
+  coarser resolution (shape kept); the stems hidden inside the dome are dropped;
 - gypsophila: every floret becomes a small tetrahedron (the exporter turns each
   one into a point sprite with the average of its baked corner colours). The
   stems are left out of the bake: the exporter draws them as thin lines from the
@@ -26,8 +26,16 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-LOD_TRIS = {"rose": 300, "anthurium": 170, "fern": 380}
 DROP = {"stem"}                     # material names never seen inside a dense dome
+
+# Petal / spathe / leaflet grids (flowers.py MeshBuilder.grid calls) are resampled
+# at a coarser resolution, which keeps their shape (decimation shreds them):
+#   material: (nu, nv, step_u, step_v, blocks to skip at the start)
+GRIDS = {
+    "rose": (6, 6, 2, 2, 8),          # 30 petals 6×6 → outer 22 at 3×3 (inner bud petals are hidden)
+    "anthurium": (40, 10, 4, 2, 0),   # spathe 40×10 → 10×5
+    "fern": (2, 10, 1, 2, 0),         # leaflets 2×10 → 2×5
+}
 
 
 def hash_name(s: str) -> int:       # same as build_scene.hash_name
@@ -62,31 +70,52 @@ class Part:
         self.v, self.tot, self.lv, self.mats = v, tot, lv, mats
 
 
-def _drop_and_decimate(proto, target_tris: int | None) -> Part:
-    me = proto.data.copy()
-    bm = bmesh.new()
-    bm.from_mesh(me)
+def _lod(proto) -> Part:
+    """Drop hidden stems; resample MeshBuilder grids (GRIDS) coarser; keep everything else as is."""
+    me = proto.data
     names = [m.name if m else "" for m in me.materials]
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if names[f.material_index] in DROP], context="FACES")
-    bm.to_mesh(me)
-    bm.free()
-    if target_tris:
-        tris = sum(len(p.vertices) - 2 for p in me.polygons)
-        o = bpy.data.objects.new("_lod", me)
-        bpy.context.scene.collection.objects.link(o)
-        d = o.modifiers.new("dec", "DECIMATE")
-        d.ratio = min(1.0, target_tris / max(1, tris))
-        d.use_collapse_triangulate = True
-        dg = bpy.context.evaluated_depsgraph_get()
-        me2 = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-        bpy.data.objects.remove(o)
-        bpy.data.meshes.remove(me)
-        me = me2
     v, tot, lv, mi = _arrays(me)
-    mats = [names[i] if i < len(names) else "" for i in mi]
-    # new_from_object keeps the material list order, so names map through the original list.
-    bpy.data.meshes.remove(me)
-    return Part(v, tot, lv, np.array(mats, object))
+    starts = np.concatenate([[0], np.cumsum(tot)[:-1]])
+    fname = np.array([names[i] for i in mi], object)
+    out_v, out_t, out_l, out_m = [], [], [], []
+    nv_out = 0
+    # Kept as is: faces whose material is neither dropped nor a resampled grid.
+    keep = [k for k in range(len(tot)) if fname[k] not in DROP and fname[k] not in GRIDS]
+    if keep:
+        used = np.unique(np.concatenate([lv[starts[k]:starts[k] + tot[k]] for k in keep]))
+        remap = {int(o): i for i, o in enumerate(used)}
+        out_v.append(v[used])
+        nv_out = len(used)
+        for k in keep:
+            out_t.append(int(tot[k]))
+            out_l += [remap[int(x)] for x in lv[starts[k]:starts[k] + tot[k]]]
+            out_m.append(fname[k])
+    for mat, (nu, nvv, su, sv, skip) in GRIDS.items():
+        faces = [k for k in range(len(tot)) if fname[k] == mat]
+        if not faces:
+            continue
+        gv = np.unique(np.concatenate([lv[starts[k]:starts[k] + tot[k]] for k in faces]))
+        bs = (nu + 1) * (nvv + 1)
+        blocks = gv[: len(gv) // bs * bs].reshape(-1, nvv + 1, nu + 1)[skip:]
+        cols = list(range(0, nu + 1, su))
+        rows = list(range(0, nvv + 1, sv))
+        if cols[-1] != nu:
+            cols.append(nu)
+        if rows[-1] != nvv:
+            rows.append(nvv)
+        w = len(cols)
+        for blk in blocks:
+            sub = blk[np.ix_(rows, cols)]
+            out_v.append(v[sub.ravel()])
+            for j in range(len(rows) - 1):
+                for i in range(w - 1):
+                    a = nv_out + j * w + i
+                    out_t.append(4)
+                    out_l += [a, a + 1, a + w + 1, a + w]
+                    out_m.append(mat)
+            nv_out += sub.size
+    return Part(np.concatenate(out_v).astype(np.float32), np.array(out_t, np.int32),
+                np.array(out_l, np.int32), np.array(out_m, object))
 
 
 _TET_V = np.array([(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)], np.float32) / math.sqrt(3)
@@ -168,14 +197,8 @@ class LODs:
             part = _plume_card(ob)
         elif kind in ("gyp", "nsgyp"):
             part = _gyp_part(ob)
-        elif kind == "rose":
-            part = _drop_and_decimate(ob, LOD_TRIS["rose"])
-        elif kind == "anth":
-            part = _drop_and_decimate(ob, LOD_TRIS["anthurium"])
-        elif kind == "fern":
-            part = _drop_and_decimate(ob, LOD_TRIS["fern"])
-        else:                                   # pampas stems, core
-            part = _drop_and_decimate(ob, None)
+        else:                                   # roses, anthuriums, ferns, pampas stems, core
+            part = _lod(ob)
         self.cache[key] = part
         return part
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import struct
 import sys
 from pathlib import Path
@@ -248,7 +249,7 @@ def export_rug(g: GLB, info: dict, stats: dict):
     stats["rug"] = {"tex": [rgb.shape[1], rgb.shape[0]], "webp": size, "normal_webp": nsize, "scale": round(s, 3)}
 
 
-GYP_STEM_TINT = np.array([0.55, 0.5, 0.36])
+GYP_STEM_TINT = np.array([0.85, 0.82, 0.62])   # pale green-beige, close to the floret light
 
 
 def export_flowers(g: GLB, task: str, info: dict, stats: dict, plume_tex: int | None):
@@ -257,7 +258,8 @@ def export_flowers(g: GLB, task: str, info: dict, stats: dict, plume_tex: int | 
     v = verts(me)
     lv = loop_verts(me)
     col = np.load(BAKED / info["file"])["corner_rgb"].astype(np.float32)
-    names = [m.name if m else "" for m in me.materials]
+    # Library loads rename clashing materials ("gyp" → "gyp.001"): compare base names.
+    names = [re.sub(r"\.\d{3}$", "", m.name) if m else "" for m in me.materials]
     tl = tri_loops(me)
     tm = tri_material(me)
     tname = np.array([names[i] for i in tm], object)

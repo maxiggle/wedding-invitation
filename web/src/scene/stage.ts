@@ -60,7 +60,8 @@ export async function loadBakedStage(url: string, cardText: Texture, tier: Tier,
       if (o instanceof Points) {
         o.material = floretMaterial(s, tier);
       } else if (o instanceof LineSegments) {
-        const lm = new LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 });
+        // Stems are sub-pixel at stage distance: draw them faint so they read as fine haze, not scribbles.
+        const lm = new LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false });
         lm.color.setScalar(s);
         o.material = lm;
       } else if (o instanceof Mesh) {
