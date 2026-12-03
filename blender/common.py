@@ -45,6 +45,20 @@ def params_hash(*parts) -> str:
     return h.hexdigest()[:16]
 
 
+SCENE_SOURCES = ("build_scene.py", "materials.py", "flowers.py", "cloth_sim.py", "common.py")
+
+
+def scene_inputs_hash() -> str:
+    """Hash of everything that shapes the baked scene (not camera shots or couple data)."""
+    lay = load_layout()
+    parts = [{k: lay[k] for k in ("objects", "card")}, {k: lay["anchors"][k] for k in ("card", "cardNormal", "keyLightDir")}]
+    parts += [(BLENDER_DIR / f).read_bytes() for f in SCENE_SOURCES]
+    relief = GENERATED / "card_relief.png"
+    if relief.exists():
+        parts.append(relief.read_bytes())
+    return params_hash(*parts)
+
+
 # --------------------------------------------------------------------------- colour
 def srgb_to_linear(c: float) -> float:
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4

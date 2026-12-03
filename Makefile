@@ -30,8 +30,8 @@ lookdev: scene    ## Cycles look-dev stills + the review sheet (review/m2/lookde
 	cp blender/out/stills/*.jpg review/m2/
 	$(BLENDER_PY) qa/m2_sheet.py blender/out/stills review/m2/lookdev.jpg
 
-bake:             ## (M2) chunked, resumable Cycles bakes
-	$(BLENDER_PY) blender/bake.py
+bake:             ## chunked, resumable Cycles bakes → assets/baked/ (re-run to resume; `bake.py --status`)
+	while true; do $(BLENDER_PY) blender/bake.py --next; rc=$$?; [ $$rc -eq 0 ] || break; done; [ $$rc -eq 3 ]
 
 export:           ## layout + camera paths -> web/public/scene/paths.json (glTF export lands in M3)
 	python3 blender/export.py --paths-only

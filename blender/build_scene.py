@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import materials as M  # noqa: E402
 from cloth_sim import ensure_swags  # noqa: E402
 from common import (GENERATED, OUT, ROOT, L, L_dir, box, collection, grid, hex_rgba, kelvin_rgb, lathe,  # noqa: E402
-                    link, load_layout, look_at, mesh_object, ray_visibility, reset_scene)
+                    link, load_layout, look_at, mesh_object, ray_visibility, reset_scene, scene_inputs_hash)
 import flowers as F  # noqa: E402
 
 PREVIEW = "--preview" in sys.argv
@@ -602,6 +602,8 @@ def main():
     print("lights…"); build_lights(lay, lights)
     shot_cameras(lay, cams)
     render_settings()
+    bpy.context.scene["inputs_hash"] = scene_inputs_hash()
+    bpy.context.scene["preview"] = PREVIEW
     out = OUT / ("scene_preview.blend" if PREVIEW else "scene.blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(out), compress=True)
     print(f"saved {out.relative_to(ROOT)} in {time.time() - t0:.0f}s")
