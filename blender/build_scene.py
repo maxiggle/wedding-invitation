@@ -304,16 +304,13 @@ def build_card(lay, col, surface: float):
         nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
     ob.data.materials.append(mat)
 
-    # Small wooden stand: ledge in front of the card foot + back strut.
-    foot = anchor - y * (chh / 2) * 1.0
-    ledge = box("card_stand_ledge", (cw * 0.85, 0.012, 0.007), col, M.get("wood"), bevel=0.0015)
-    ledge.matrix_world = Matrix.Translation(foot + n * 0.006 - y * 0.0) @ basis
-    base = box("card_stand_base", (cw * 0.85, 0.05, 0.004), col, M.get("wood"), bevel=0.0015)
-    base.location = Vector((foot.x, foot.y, surface + 0.002)) - Vector((n.x, n.y, 0)).normalized() * 0.012
-    base.rotation_euler = (0, 0, math.atan2(x.y, x.x))
-    strut = box("card_stand_strut", (0.012, 0.004, chh * 0.6), col, M.get("wood"), bevel=0.001)
-    strut.location = anchor - n * 0.03 - y * chh * 0.18
-    strut.rotation_euler = (math.radians(-18), 0, math.atan2(x.y, x.x))
+    # Slotted wooden block: sits on the nightstand and holds the card's foot 8 mm deep.
+    foot = anchor - y * (chh / 2)
+    bh = max(0.012, foot.z - surface + 0.008)
+    block = box("card_stand", (cw * 0.8, 0.034, bh), col, M.get("wood"), bevel=0.0025, segments=3)
+    block.location = Vector((foot.x, foot.y, surface + bh / 2))
+    block.rotation_euler = (0, 0, math.atan2(x.y, x.x))
+    print(f"  card stand block {bh * 1000:.0f} mm tall")
 
     # Raking light that only reaches the card (light linking), so the raised border reads.
     rk = bpy.data.lights.new("card_rake", "AREA")
