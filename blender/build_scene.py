@@ -332,10 +332,12 @@ def build_card(lay, col, surface: float):
 
 def build_couple_lookdev(lay, col):
     """Look-dev stand-in only: at runtime the couple is a per-couple billboard."""
-    img_path = ROOT / "web/public/couples/adaeze-tobenna/couple.png"
-    img = bpy.data.images.load(str(img_path))
+    import json
+    cdir = ROOT / "web/public/couples/adaeze-tobenna"
+    cfg = json.loads((cdir / "config.json").read_text())["couple"]
+    img = bpy.data.images.load(str(cdir / cfg["image"]))
     w_px, h_px = img.size
-    Hm = 1.75
+    Hm = cfg.get("heightM", 1.75)
     Wm = Hm * w_px / h_px
     v, f, uv = grid(1, 1, Wm, Hm)
     ob = mesh_object("couple_lookdev", v, f, col, smooth=False, uvs=uv)
@@ -355,7 +357,18 @@ def build_couple_lookdev(lay, col):
     em.inputs["Strength"].default_value = 0.85
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     mix = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(ti.outputs["Color"], em.inputs["Color"])
+    # Same colour match as the runtime shader (couple.ts): exposure, temperature, saturation.
+    e, t = 2 ** cfg.get("exposure", 0), cfg.get("temperature", 0)
+    mul = nt.nodes.new("ShaderNodeMix")
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs["Factor"].default_value = 1.0
+    mul.inputs[7].default_value = (e * (1 + 0.12 * t), e, e * (1 - 0.12 * t), 1)
+    hs = nt.nodes.new("ShaderNodeHueSaturation")
+    hs.inputs["Saturation"].default_value = cfg.get("saturation", 1)
+    nt.links.new(ti.outputs["Color"], mul.inputs[6])
+    nt.links.new(mul.outputs[2], hs.inputs["Color"])
+    nt.links.new(hs.outputs["Color"], em.inputs["Color"])
     nt.links.new(ti.outputs["Alpha"], mix.inputs["Fac"])
     nt.links.new(tr.outputs["BSDF"], mix.inputs[1])
     nt.links.new(em.outputs["Emission"], mix.inputs[2])

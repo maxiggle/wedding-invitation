@@ -27,7 +27,7 @@ M1 sheets are in [`review/m1/`](review/m1/).
 | `web/src/scene/` | Graybox, couple billboard + shadows, doors/seal, butterfly, runtime textures |
 | `web/src/post/` | DOF → bloom → AgX → (LUT) → fringe → vignette → grain → SMAA; quality tiers |
 | `web/src/ui/` | Loader, sheets (info, RSVP, gifts, gallery), icons, styles |
-| `web/public/couples/<slug>/` | Per-couple `config.json`, `couple.png`, gallery, optional music |
+| `web/public/couples/<slug>/` | Per-couple `config.json`, `couple.webp` cut-out, gallery, optional music |
 | `qa/shots.ts` | Playwright: every state at 1440×900 and 390×844 + checks → contact sheets |
 
 ## Commands
@@ -51,9 +51,11 @@ URL options: `?couple=<slug>` (or `/<slug>`), `?to=Name` ("Dear Name,"),
 1. Copy `web/public/couples/adaeze-tobenna/` to `web/public/couples/<slug>/`.
 2. Edit `config.json` (schema: `web/src/config/schema.ts`). It's validated at
    startup; mistakes are listed on the loading screen.
-3. Replace `couple.png` with a transparent cut-out, **feet touching the bottom
-   edge**. Set `couple.heightM` and tune `exposure` / `temperature` /
-   `saturation` so the photo matches the room.
+3. Make the cut-out from a full-length photo (runs locally, nothing is uploaded):
+   `python tools/cutout.py photo.jpg web/public/couples/<slug>/couple.webp`.
+   It mattes, cleans the edges and crops so the **feet touch the bottom edge**.
+   Set `couple.image`, `couple.heightM` (top of the head to the soles) and tune
+   `exposure` / `temperature` / `saturation` so the photo matches the room.
 4. Share `https://<site>/<slug>?to=Guest%20Name`.
 
 Nothing is re-baked per couple: names, dates, card text, monogram, colours and

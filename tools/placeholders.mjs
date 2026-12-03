@@ -1,6 +1,6 @@
 // Generates placeholder assets for the sample couple (no downloads):
-//   web/public/couples/adaeze-tobenna/couple.png   — transparent silhouette, feet on the bottom edge
-//   web/public/couples/adaeze-tobenna/gallery/N.jpg — sample gallery images
+//   web/public/couples/_placeholder/couple.png   — transparent silhouette, feet on the bottom edge
+//   web/public/couples/_placeholder/gallery/N.jpg — sample gallery images
 // Usage: node tools/placeholders.mjs
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(join(root, "web/package.json"));
 const { chromium } = require("playwright");
-const out = join(root, "web/public/couples/adaeze-tobenna");
+// Written to a separate folder so a real couple's photos are never overwritten.
+const out = join(root, "web/public/couples/_placeholder");
 mkdirSync(join(out, "gallery"), { recursive: true });
 
 const W = 900, H = 1600;

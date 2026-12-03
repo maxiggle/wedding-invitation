@@ -30,7 +30,7 @@
     { "name": "Emeka (Best man)", "phone": "+2348000000002" }
   ],
   "theme": { "accent": "#a51d4a", "doorVelvet": "#3b0a17", "gold": "#c9a24a" },
-  "couple": { "image": "couple.png", "heightM": 1.75, "exposure": 0, "temperature": 0, "saturation": 1 },
+  "couple": { "image": "couple.webp", "heightM": 1.85, "exposure": -0.1, "temperature": 0.7, "saturation": 0.94 },
   "rsvp": { "endpoint": "", "whatsapp": "2348000000000", "maxGuests": 4 },
   "gifts": {
     "note": "Your presence is our greatest gift. If you wish to bless us further:",
@@ -40,7 +40,7 @@
     ],
     "registries": [ { "name": "Our wishlist", "url": "https://example.com/registry" } ]
   },
-  "gallery": ["gallery/1.jpg", "gallery/2.jpg", "gallery/3.jpg", "gallery/4.jpg", "gallery/5.jpg", "gallery/6.jpg"],
+  "gallery": ["gallery/1.jpg", "gallery/2.jpg"],
   "uploadUrl": "",
   "music": ""
 }
