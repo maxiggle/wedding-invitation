@@ -7,6 +7,7 @@ import { ConfigError } from "./config/schema";
 import { FONT_COUNT, loadFonts } from "./scene/fonts";
 import { Loader } from "./ui/loader";
 import { makeCardTexture } from "./scene/textures";
+import type { Pose } from "./camera/pose";
 
 declare global { interface Window { __wi?: unknown } }
 
@@ -70,6 +71,21 @@ async function boot() {
         closeSheet: () => app.sheets.close(),
         lightbox: (i: number) => app.sheets.openLightbox(i),
         trace: app.trace,
+        /** Park the camera anywhere (QA close-ups): static pose, no drift or parallax. */
+        look: (pos: number[], target: number[], fov = 35, focus?: number, bokeh = 1.5, focusRange = 1.5) => {
+          app.director.cut({
+            name: "qa-look", parallax: false,
+            pose: (_t: number, _a: number, _m: number, out: Pose) => {
+              out.pos.set(pos[0], pos[1], pos[2]);
+              out.target.set(target[0], target[1], target[2]);
+              out.fov = fov;
+              out.focus = focus ?? out.pos.distanceTo(out.target);
+              out.bokeh = bokeh;
+              out.focusRange = focusRange;
+              return out;
+            },
+          });
+        },
         /** Runtime card face as PNG data URL (used for Blender look-dev stills only). */
         cardFace: (paper = false) => (makeCardTexture(config, paper).image as HTMLCanvasElement).toDataURL("image/png"),
       };
