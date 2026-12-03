@@ -1,4 +1,15 @@
 {
+ "backdrop": {
+  "file": "backdrop.exr",
+  "hash": "3b1011a03e4ca4fc",
+  "kind": "tex",
+  "max": 2.355059862136841,
+  "size": [
+   2048,
+   1024
+  ],
+  "spp": 128
+ },
  "card": {
   "file": "card.exr",
   "hash": "01c7209d5cb229a9",
@@ -7,6 +18,17 @@
   "size": [
    1024,
    1440
+  ],
+  "spp": 128
+ },
+ "drapes": {
+  "file": "drapes.exr",
+  "hash": "d64836ed4297817f",
+  "kind": "tex",
+  "max": 3.8489632606506348,
+  "size": [
+   2048,
+   2048
   ],
   "spp": 128
  },
@@ -69,6 +91,17 @@
   "size": [
    512,
    512
+  ],
+  "spp": 128
+ },
+ "rug": {
+  "file": "rug.exr",
+  "hash": "efc4f9e55b6f0586",
+  "kind": "ortho",
+  "max": 0.4850624203681946,
+  "size": [
+   2048,
+   1843
   ],
   "spp": 128
  },
