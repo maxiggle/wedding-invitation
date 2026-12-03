@@ -34,7 +34,12 @@ def main() -> None:
     # Row 2: S3 + S4 side by side.
     w3 = (MAX_W - 3 * GAP) // 2
     h3 = round(w3 * im["S3"].height / im["S3"].width)
-    H = GAP + LABEL + h1 + GAP + LABEL + h3 + GAP
+    extra = src / "N1_frontL.png"
+    he = h3 if extra.exists() else 0
+    if extra.exists():
+        im["N1"] = Image.open(extra).convert("RGB")
+        labels["N1"] = "Flower stand close-up"
+    H = GAP + LABEL + h1 + GAP + LABEL + h3 + GAP + ((LABEL + he + GAP) if he else 0)
     sheet = Image.new("RGB", (MAX_W, H), BG)
     d = ImageDraw.Draw(sheet)
     f = font(15)
@@ -48,6 +53,8 @@ def main() -> None:
     y2 = GAP + LABEL + h1 + GAP
     put("S3", GAP, y2, w3, h3)
     put("S4", GAP * 2 + w3, y2, w3, h3)
+    if he:
+        put("N1", GAP, y2 + LABEL + h3 + GAP, w3, he)
 
     q = 88
     while True:
