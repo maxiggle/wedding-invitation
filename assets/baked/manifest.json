@@ -26,6 +26,14 @@
   "max": 0.4412788152694702,
   "spp": 128
  },
+ "flowers_ns": {
+  "corners": 80928,
+  "file": "flowers_ns.npz",
+  "hash": "0cbba77066a524e5",
+  "kind": "vcol",
+  "max": 0.361456960439682,
+  "spp": 128
+ },
  "flowers_rearL": {
   "corners": 248748,
   "file": "flowers_rearL.npz",
