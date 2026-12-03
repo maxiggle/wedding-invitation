@@ -648,9 +648,11 @@ def _record(name: str, st: dict, entry: dict):
 
 
 # ----------------------------------------------------------------------------- CLI
-def pick_next() -> str | None:
+def pick_next(until: int | None = None) -> str | None:
     states = {n: load_state(n) for n in TASKS}
     for stage in STAGES:
+        if until is not None and stage > until:
+            break
         behind = [n for n in TASKS if states[n]["spp"] < stage]
         if behind:
             return min(behind, key=lambda n: (states[n]["spp"] / stage, list(TASKS).index(n)))
@@ -666,6 +668,8 @@ def main():
     g.add_argument("--task")
     g.add_argument("--finish")
     g.add_argument("--reset")
+    ap.add_argument("--until", type=int, help="with --next: stop once every task has this many samples")
+    ap.add_argument("--budget", type=float, default=0, help="with --next: keep running batches for this many minutes")
     a = ap.parse_args(argv)
     WORK.mkdir(parents=True, exist_ok=True)
     if a.status:
@@ -678,11 +682,16 @@ def main():
         ensure_scene()
         finish(a.finish)
     else:
-        name = a.task or pick_next()
-        if name is None:
-            print("all bakes complete")
-            sys.exit(3)
-        run_batch(name)
+        t0 = time.time()
+        while True:
+            name = a.task or pick_next(a.until)
+            if name is None:
+                print("all bakes complete" if a.until is None else f"every task has {a.until}+ samples")
+                sys.exit(3)
+            run_batch(name)
+            # Each batch re-reads the scene from disk, so later batches never see this one's edits.
+            if a.task or (time.time() - t0) / 60 + 6 > a.budget:
+                break
 
 
 if __name__ == "__main__":

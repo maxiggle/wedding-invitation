@@ -11,43 +11,43 @@
   "spp": 128
  },
  "flowers_FL": {
-  "corners": 579030,
+  "corners": 566350,
   "file": "flowers_FL.npz",
-  "hash": "bf1b0b5cf1bf4229",
+  "hash": "92cc0193d97fafe3",
   "kind": "vcol",
-  "max": 0.8996166586875916,
+  "max": 0.8987147212028503,
   "spp": 128
  },
  "flowers_FR": {
-  "corners": 567072,
+  "corners": 554144,
   "file": "flowers_FR.npz",
-  "hash": "c9475f3f9b9c1239",
+  "hash": "3f62db545cdc8114",
   "kind": "vcol",
-  "max": 0.4412788152694702,
+  "max": 0.44323253631591797,
   "spp": 128
  },
  "flowers_ns": {
   "corners": 80928,
   "file": "flowers_ns.npz",
-  "hash": "0cbba77066a524e5",
+  "hash": "f706b98eb05991ae",
   "kind": "vcol",
   "max": 0.361456960439682,
   "spp": 128
  },
  "flowers_rearL": {
-  "corners": 248748,
+  "corners": 245208,
   "file": "flowers_rearL.npz",
-  "hash": "28385b0ba65b9219",
+  "hash": "3632a90548a7e3e6",
   "kind": "vcol",
-  "max": 0.3439280390739441,
+  "max": 0.34485310316085815,
   "spp": 128
  },
  "flowers_rearR": {
-  "corners": 233943,
+  "corners": 231466,
   "file": "flowers_rearR.npz",
-  "hash": "ddac17d09dcc8a36",
+  "hash": "1a1cbb92104997bd",
   "kind": "vcol",
-  "max": 1.0376933813095093,
+  "max": 1.040940761566162,
   "spp": 128
  },
  "nightstand": {
