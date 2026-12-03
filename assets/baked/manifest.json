@@ -10,6 +10,17 @@
   ],
   "spp": 128
  },
+ "nightstand": {
+  "file": "nightstand.exr",
+  "hash": "6b367917ba98e487",
+  "kind": "tex",
+  "max": 0.4918224811553955,
+  "size": [
+   1024,
+   1024
+  ],
+  "spp": 128
+ },
  "room": {
   "file": "room.exr",
   "hash": "e18ef37bd04154f5",
