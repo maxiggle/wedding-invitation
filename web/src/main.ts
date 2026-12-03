@@ -6,6 +6,7 @@ import { loadConfig, resolveAsset, resolveSlug } from "./config/load";
 import { ConfigError } from "./config/schema";
 import { FONT_COUNT, loadFonts } from "./scene/fonts";
 import { Loader } from "./ui/loader";
+import { makeCardTexture } from "./scene/textures";
 
 declare global { interface Window { __wi?: unknown } }
 
@@ -69,6 +70,8 @@ async function boot() {
         closeSheet: () => app.sheets.close(),
         lightbox: (i: number) => app.sheets.openLightbox(i),
         trace: app.trace,
+        /** Runtime card face as PNG data URL (used for Blender look-dev stills only). */
+        cardFace: (paper = false) => (makeCardTexture(config, paper).image as HTMLCanvasElement).toDataURL("image/png"),
       };
     }
   } catch (e) {

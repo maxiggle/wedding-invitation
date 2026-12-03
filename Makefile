@@ -3,15 +3,32 @@
 BLENDER_PY ?= .venv/bin/python
 PREVIEW_PORT ?= 4173
 
-.PHONY: setup scene bake export paths web dev qa placeholders clean
+.PHONY: setup relief card-face scene scene-preview lookdev bake export paths web dev qa placeholders clean
 
 setup:            ## Python 3.13 venv with Blender (bpy) + Pillow, and web deps
 	uv venv -p 3.13 .venv
 	VIRTUAL_ENV=.venv uv pip install bpy==5.3.0 pillow
 	cd web && npm ci
 
-scene:            ## (M2) generate the Blender scene from blender/layout.json
+relief:           ## procedural heightmap for the card's raised border
+	$(BLENDER_PY) blender/relief.py
+
+card-face:        ## runtime card text as a PNG, for look-dev stills only (needs the preview server)
+	node tools/card_face.mjs
+
+scene:            ## generate the Blender scene from blender/layout.json -> blender/out/scene.blend
 	$(BLENDER_PY) blender/build_scene.py
+
+scene-preview:    ## same at reduced rug/flower density, for quick look-dev iterations
+	$(BLENDER_PY) blender/build_scene.py --preview
+
+LOOKDEV_SHOTS ?= S2 S3 S4
+lookdev: scene    ## Cycles look-dev stills + the review sheet (review/m2/lookdev.jpg)
+	for s in $(LOOKDEV_SHOTS); do $(BLENDER_PY) blender/render_stills.py --shot $$s --samples 128 --width 1280 --out blender/out/stills; done
+	$(BLENDER_PY) blender/render_stills.py --shot S2_phone --samples 128 --width 1200 --out blender/out/stills
+	mkdir -p review/m2
+	cp blender/out/stills/*.jpg review/m2/
+	$(BLENDER_PY) qa/m2_sheet.py blender/out/stills review/m2/lookdev.jpg
 
 bake:             ## (M2) chunked, resumable Cycles bakes
 	$(BLENDER_PY) blender/bake.py

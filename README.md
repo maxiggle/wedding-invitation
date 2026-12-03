@@ -5,15 +5,23 @@ seal open onto a softly lit stage (the couple, flowers, draped curtains), with a
 drifting camera, depth of field and in-page sheets for info, RSVP, gifts and
 gallery. The full spec is in [`SPEC.md`](SPEC.md).
 
-**Status: M1 graybox.** Every element is a grey stand-in, but all camera shots,
-UI states and features are wired up. Baked Blender lighting and materials come
-in M2/M3. Review sheets are in [`review/m1/`](review/m1/).
+**Status: M2 look-dev (awaiting approval).** The runtime still shows the M1
+graybox; the Blender scene now has real materials, the window-gobo key light and
+procedural flowers, rug and cloth swags. Cycles stills for approval are in
+[`review/m2/`](review/m2/); final bakes start once they are signed off.
+M1 sheets are in [`review/m1/`](review/m1/).
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `blender/layout.json` | Single source of truth: object placement, anchors, every camera shot |
+| `blender/build_scene.py` | Builds the whole stage from the layout (room, pleated backdrop, swags, rug, urns + arrangements, nightstand, card, lights, shot cameras) |
+| `blender/materials.py` | Procedural Principled materials (satin, shag, waxy anthurium, paper, wood…) |
+| `blender/flowers.py` | Procedural anthurium, rose, pampas, fern, gypsophila + arrangement placement |
+| `blender/cloth_sim.py` | Cached cloth sims for the ceiling swags (`blender/cache/`) |
+| `blender/relief.py` | Card border heightmap → `assets/generated/card_relief.png` |
+| `blender/render_stills.py` | One Cycles look-dev still per shot (PNG + light JPEG) |
 | `blender/export.py` | Writes `web/public/scene/paths.json` (and, from M3, the baked glTF) |
 | `web/src/camera/` | Shot definitions, interruptible eased moves, spring filter, pointer parallax |
 | `web/src/scene/` | Graybox, couple billboard + shadows, doors/seal, butterfly, runtime textures |
@@ -30,6 +38,8 @@ make web       # export paths + production build (web/dist)
 make dev       # local dev server
 make paths     # offline check of every camera move (couple angle, speed)
 make qa        # screenshots + continuity/drift/parallax checks → qa/out/
+make scene-preview  # Blender scene at reduced density (~2 s)
+make lookdev   # full scene + Cycles stills S2/S3/S4/phone + review/m2/lookdev.jpg (~40 min on 4 CPU cores)
 ```
 
 URL options: `?couple=<slug>` (or `/<slug>`), `?to=Name` ("Dear Name,"),
