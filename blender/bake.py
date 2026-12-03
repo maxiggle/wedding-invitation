@@ -59,8 +59,10 @@ TASKS: dict[str, dict] = {
     "backdrop": dict(kind="tex", objects=["backdrop"], size=(2048, 1024), strip=["SOLIDIFY", "SUBSURF"], uv="grid"),
     "drapes": dict(kind="tex", objects=["swagA", "swagB", "swagA_gather_L", "swagA_gather_R", "swagB_gather_L",
                                          "swagB_gather_R", "valance", "valance_hem"],
-                   size=(2048, 2048), strip=["SOLIDIFY", "SUBSURF"]),
-    "rug": dict(kind="ortho", objects=["rug"], width=2048),
+                   size=(2048, 2048), strip=["SOLIDIFY", "SUBSURF"], face="S2"),
+    # Seen from 25° above the front (like the stage camera), not from straight above: from overhead the
+    # gaps between fibres dominate and the rug reads 2–3× darker than in the stills.
+    "rug": dict(kind="ortho", objects=["rug"], width=2048, elev=25),
     "card": dict(kind="s2a", source="card", size=(1024, 1440)),
     # Supporting surfaces (≤ 1024, ETC1S).
     "urns": dict(kind="tex", cull=True, objects=["standFL_vase", "standFR_vase", "rearL_vase", "rearR_vase"],
@@ -112,7 +114,8 @@ def size_of(name: str) -> tuple[int, int]:
         return 0, 0
     if t["kind"] == "ortho":
         r = load_layout()["objects"]["rug"]["size"]
-        return t["width"], round(t["width"] * r[2] / r[0])
+        k = math.sin(math.radians(t.get("elev", 90)))
+        return t["width"], round(t["width"] * r[2] * k / r[0])
     return t["size"]
 
 
@@ -229,6 +232,20 @@ def cull_unseen(me, tol=0.05) -> int:
     return len(dead)
 
 
+def face_toward(me, shot: str) -> int:
+    """Single-sided cloth: wind every face so its normal (the side the bake lights) points at the camera."""
+    import bmesh
+    p = load_layout()["shots"][shot]["pos"]
+    cam = np.array([p[0], -p[2], p[1]])
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    flip = [f for f in bm.faces if np.dot(np.array(f.normal), cam - np.array(f.calc_center_median())) < 0]
+    bmesh.ops.reverse_faces(bm, faces=flip)
+    bm.to_mesh(me)
+    bm.free()
+    return len(flip)
+
+
 def build_tex_target(name: str):
     t = TASKS[name]
     sc = bpy.context.scene
@@ -251,6 +268,8 @@ def build_tex_target(name: str):
     me.name = f"BK_{name}"
     if t.get("cull"):
         print(f"[{name}] culled {cull_unseen(me)} faces no camera can see")
+    if t.get("face"):
+        print(f"[{name}] turned {face_toward(me, t['face'])} faces toward {t['face']}")
     uv = me.uv_layers.new(name="bake")
     me.uv_layers.active = uv
     w, h = t["size"]
@@ -436,14 +455,18 @@ def ortho_camera(name: str):
     c = L(r["pos"])
     cam_d = bpy.data.cameras.new("BK_rug_cam")
     cam_d.type = "ORTHO"
-    cam_d.ortho_scale = max(sx, sz)
-    cam_d.sensor_fit = "AUTO"
+    e = math.radians(TASKS[name].get("elev", 90))
+    cam_d.ortho_scale = sx                   # width spans the rug; height = depth · sin(elev)
+    cam_d.sensor_fit = "HORIZONTAL"
     cam_d.clip_start = 0.1
     cam_d.clip_end = 10
     cam = bpy.data.objects.new("BK_rug_cam", cam_d)
     sc.collection.objects.link(cam)
-    cam.location = Vector((c.x, c.y, 3.0))
-    cam.rotation_euler = (0, 0, 0)           # looking straight down −Z; image up = +Y (layout −z, the back)
+    # Forward (0, cos e, −sin e): looking toward the back of the stage, tilted down by e. The image's
+    # vertical axis is then linear in Blender Y, so the export UV (v = 0 at the back edge) is unchanged.
+    fwd = Vector((0, math.cos(e), -math.sin(e)))
+    cam.location = Vector((c.x, c.y, 0.013)) - fwd * 6.0
+    cam.rotation_euler = (math.pi / 2 - e, 0, 0)
     sc.camera = cam
     w, h = size_of(name)
     sc.render.resolution_x, sc.render.resolution_y = w, h

@@ -31,6 +31,10 @@ DROP = {"stem"}                     # material names never seen inside a dense d
 # Petal / spathe / leaflet grids (flowers.py MeshBuilder.grid calls) are resampled
 # at a coarser resolution, which keeps their shape (decimation shreds them):
 #   material: (nu, nv, step_u, step_v, blocks to skip at the start)
+# Each resampled face is also wound so its normal points at the side people see
+# (the bake lights the side the normal faces): rose petals away from the bloom
+# axis, anthurium spathes and fern leaflets toward local +Z (the spadix / sky side).
+FACING = {"rose": "radial", "anthurium": "up", "fern": "up"}
 GRIDS = {
     "rose": (6, 6, 2, 2, 8),          # 30 petals 6×6 → outer 22 at 3×3 (inner bud petals are hidden)
     "anthurium": (40, 10, 4, 2, 0),   # spathe 40×10 → 10×5
@@ -106,12 +110,19 @@ def _lod(proto) -> Part:
         w = len(cols)
         for blk in blocks:
             sub = blk[np.ix_(rows, cols)]
-            out_v.append(v[sub.ravel()])
+            pv = v[sub.ravel()]
+            out_v.append(pv)
             for j in range(len(rows) - 1):
                 for i in range(w - 1):
-                    a = nv_out + j * w + i
+                    q = [j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i]
+                    p0, p1, p2, p3 = pv[q]
+                    n = np.cross(p2 - p0, p3 - p1)
+                    c = (p0 + p1 + p2 + p3) / 4
+                    ref = np.array([c[0], c[1], 0.25 * np.hypot(c[0], c[1])]) if FACING[mat] == "radial" else np.array([0, 0, 1.0])
+                    if n @ ref < 0:
+                        q = q[::-1]
                     out_t.append(4)
-                    out_l += [a, a + 1, a + w + 1, a + w]
+                    out_l += [nv_out + k for k in q]
                     out_m.append(mat)
             nv_out += sub.size
     return Part(np.concatenate(out_v).astype(np.float32), np.array(out_t, np.int32),

@@ -276,7 +276,7 @@ def export_flowers(g: GLB, task: str, info: dict, stats: dict, plume_tex: int | 
     if solid.any():
         tv = lv[tl[solid]]
         used, inv = np.unique(tv, return_inverse=True)
-        m = g.material(f"{task}_solid", None, {"scale": s, "vertexColors": True})
+        m = g.material(f"{task}_solid", None, {"scale": s, "vertexColors": True}, double=True)
         prims.append(g.prim(to_gltf(v[used]), m, inv.reshape(-1, 3), col=vcol[used] / s))
     # (b) pampas cards: 2 cards × (3+1)×(10+1) vertices per plume, built in order (flower_export._plume_card).
     pam = tname == "pampas"
@@ -435,7 +435,7 @@ def compress(src: Path, dst: Path):
         subprocess.run(cmd, cwd=ROOT / "web", check=True, capture_output=True, text=True)
         print(f"  meshopt: {src.stat().st_size / 1e6:.2f} MB → {dst.stat().st_size / 1e6:.2f} MB")
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
-        print("  meshopt failed, writing uncompressed:", getattr(e, "stderr", e))
+        print("  meshopt failed, writing uncompressed:", getattr(e, "stderr", "") or getattr(e, "stdout", "") or e)
         shutil.copy2(src, dst)
 
 
@@ -457,9 +457,10 @@ def main():
         elif info["kind"] == "vcol":
             export_flowers(g, task, info, stats, plume_tex)
         print(f"  {task}: {stats.get(task)}")
-    raw = OUT / "stage_raw.glb"
+    raw = WEB / "_stage_raw.glb"          # next to tex/ so the texture URIs resolve
     g.write(raw)
     compress(raw, WEB / "stage.glb")
+    raw.unlink()
     grade = export_lut()
     meta = {"version": 1, "tasks": {k: {"spp": v["spp"], "hash": v["hash"]} for k, v in man.items()},
             "grade": grade, "stats": stats}
