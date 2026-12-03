@@ -377,7 +377,8 @@ def plume_sprite() -> int | None:
     im = np.asarray(Image.open(p).convert("RGBA"), np.float32) / 255
     lum = im[..., :3].mean(-1, keepdims=True)
     # Lighting comes from the vertex bake: keep only gentle texture variation around 1.
-    rgb = np.clip(im[..., :3] / max(1e-3, np.percentile(lum[im[..., 3] > 0.5], 70)), 0, 1)
+    # Grey shading only: the colour (albedo × light) is already in the cards' baked vertex colours.
+    rgb = np.repeat(np.clip(lum / max(1e-3, np.percentile(lum[im[..., 3] > 0.5], 70)), 0, 1), 3, -1)
     write_webp(out, rgb, 90, alpha=im[..., 3])
     return 0
 

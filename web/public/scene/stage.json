@@ -1,9 +1,53 @@
 {
  "version": 1,
  "tasks": {
+  "backdrop": {
+   "spp": 128,
+   "hash": "3b1011a03e4ca4fc"
+  },
+  "card": {
+   "spp": 128,
+   "hash": "01c7209d5cb229a9"
+  },
+  "drapes": {
+   "spp": 128,
+   "hash": "41d8479359137e62"
+  },
+  "flowers_FL": {
+   "spp": 128,
+   "hash": "76959d1fffbab144"
+  },
+  "flowers_FR": {
+   "spp": 128,
+   "hash": "fe24210761c2fe91"
+  },
+  "flowers_ns": {
+   "spp": 128,
+   "hash": "ba0c88a765e372da"
+  },
+  "flowers_rearL": {
+   "spp": 128,
+   "hash": "95714c6b7e68f08e"
+  },
+  "flowers_rearR": {
+   "spp": 128,
+   "hash": "8fc33ab60b6a9244"
+  },
+  "nightstand": {
+   "spp": 128,
+   "hash": "6b367917ba98e487"
+  },
   "room": {
    "spp": 128,
    "hash": "e18ef37bd04154f5"
+  },
+  "rug": {
+   "spp": 128,
+   "hash": "1e46417b12fa9e8c"
+  },
+  "urns": {
+   "spp": 128,
+   "hash": "e6ac20a9c006c711"
   }
  },
  "grade": {
@@ -14,6 +58,76 @@
   "look": "AgX - Base Contrast"
  },
  "stats": {
+  "backdrop": {
+   "tris": 63360,
+   "verts": 32269,
+   "tex": [
+    2048,
+    1024
+   ],
+   "webp": 45110,
+   "scale": 2.357
+  },
+  "card": {
+   "tris": 176,
+   "verts": 108,
+   "tex": [
+    1024,
+    1440
+   ],
+   "webp": 31606,
+   "scale": 1.165
+  },
+  "drapes": {
+   "tris": 39980,
+   "verts": 25693,
+   "tex": [
+    2048,
+    2048
+   ],
+   "webp": 76844,
+   "scale": 3.912
+  },
+  "flowers_FL": {
+   "solid_tris": 126756,
+   "pampas_tris": 1200,
+   "florets": 25916,
+   "scale": 1.0
+  },
+  "flowers_FR": {
+   "solid_tris": 127796,
+   "pampas_tris": 1200,
+   "florets": 24726,
+   "scale": 1.0
+  },
+  "flowers_ns": {
+   "solid_tris": 0,
+   "pampas_tris": 0,
+   "florets": 6744,
+   "scale": 1.0
+  },
+  "flowers_rearL": {
+   "solid_tris": 58788,
+   "pampas_tris": 720,
+   "florets": 10531,
+   "scale": 1.0
+  },
+  "flowers_rearR": {
+   "solid_tris": 57260,
+   "pampas_tris": 720,
+   "florets": 9647,
+   "scale": 1.002
+  },
+  "nightstand": {
+   "tris": 5037,
+   "verts": 3749,
+   "tex": [
+    1024,
+    1024
+   ],
+   "webp": 58402,
+   "scale": 1.0
+  },
   "room": {
    "tris": 38,
    "verts": 37,
@@ -22,6 +136,25 @@
     512
    ],
    "webp": 5880,
+   "scale": 1.0
+  },
+  "rug": {
+   "tex": [
+    2048,
+    779
+   ],
+   "webp": 420020,
+   "normal_webp": 914864,
+   "scale": 1.0
+  },
+  "urns": {
+   "tris": 27424,
+   "verts": 16658,
+   "tex": [
+    1024,
+    1024
+   ],
+   "webp": 62550,
    "scale": 1.0
   }
  }

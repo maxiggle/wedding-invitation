@@ -427,7 +427,7 @@
       "period": 11,
       "focus": "card",
       "bokeh": 4.0,
-      "focusRange": 0.35,
+      "focusRange": 0.15,
       "lookLead": 0.6
     },
     "S4": {
