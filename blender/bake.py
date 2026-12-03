@@ -67,12 +67,19 @@ TASKS: dict[str, dict] = {
                  size=(1024, 1024), subsurf=1),
     "nightstand": dict(kind="tex", cull=True, objects=NS_OBJECTS, size=(1024, 1024), subsurf=1),
     "room": dict(kind="tex", cull=True, objects=["floor", "wallL", "wallR", "ceiling"], size=(512, 512)),
+    # Flower arrangements: web-weight meshes with lighting in per-corner vertex colours.
+    "flowers_FL": dict(kind="vcol", arrangement="standFL_flw"),
+    "flowers_FR": dict(kind="vcol", arrangement="standFR_flw"),
+    "flowers_rearL": dict(kind="vcol", arrangement="rearL_flw"),
+    "flowers_rearR": dict(kind="vcol", arrangement="rearR_flw"),
+    "flowers_ns": dict(kind="vcol", arrangement="ns_gyp"),
 }
 
 
 # ----------------------------------------------------------------------------- bookkeeping
 def task_hash(name: str) -> str:
-    return params_hash(scene_inputs_hash(), TASKS[name], BAKE_VERSION)
+    extra = (Path(__file__).parent / "flower_export.py").read_bytes() if TASKS[name]["kind"] == "vcol" else b""
+    return params_hash(scene_inputs_hash(), TASKS[name], BAKE_VERSION, extra)
 
 
 def state_path(name: str) -> Path:
@@ -101,6 +108,8 @@ def save_state(name: str, st: dict):
 
 def size_of(name: str) -> tuple[int, int]:
     t = TASKS[name]
+    if t["kind"] == "vcol":
+        return 0, 0
     if t["kind"] == "ortho":
         r = load_layout()["objects"]["rug"]["size"]
         return t["width"], round(t["width"] * r[2] / r[0])
@@ -109,6 +118,8 @@ def size_of(name: str) -> tuple[int, int]:
 
 def batch_spp(name: str) -> int:
     """About 4 minutes per batch on 4 cores (~0.3 M samples/s): fewer samples for bigger textures."""
+    if TASKS[name]["kind"] == "vcol":
+        return 64                     # ~0.3–0.7 M corners: 1–3 minutes
     w, h = size_of(name)
     spp = 16 * (2048 * 2048) / (w * h)
     return int(max(8, min(128, 2 ** round(math.log2(spp)))))
@@ -287,7 +298,7 @@ def save_target(name: str, tgt):
     p.parent.mkdir(parents=True, exist_ok=True)
     tgt["bake_task"] = name
     tgt["bake_hash"] = task_hash(name)
-    bpy.data.libraries.write(str(p), {tgt}, fake_user=True)
+    bpy.data.libraries.write(str(p), {tgt}, fake_user=True, compress=True)
 
 
 def load_target(name: str):
@@ -301,7 +312,12 @@ def load_target(name: str):
             return tgt
         bpy.data.objects.remove(tgt)
     t0 = time.time()
-    tgt = build_s2a_target(name) if TASKS[name]["kind"] == "s2a" else build_tex_target(name)
+    kind = TASKS[name]["kind"]
+    if kind == "vcol":
+        import flower_export
+        tgt, _ = flower_export.build_target(TASKS[name]["arrangement"], f"BK_{name}")
+    else:
+        tgt = build_s2a_target(name) if kind == "s2a" else build_tex_target(name)
     save_target(name, tgt)
     print(f"[{name}] target built in {time.time() - t0:.0f}s: {sum(len(p.vertices) - 2 for p in tgt.data.polygons):,} tris")
     return tgt
@@ -474,6 +490,32 @@ def bake_ortho(name: str, st: dict, spp: int, seed: int) -> np.ndarray:
     return render_pass(gdir / "_c.exr", None, spp, seed)
 
 
+def bake_vcol(name: str, st: dict, spp: int, seed: int) -> np.ndarray:
+    import flower_export
+    sc = bpy.context.scene
+    tgt = load_target(name)
+    for o in flower_export.instances(flower_export.ARRANGEMENTS[TASKS[name]["arrangement"]]):
+        o.hide_render = True
+    me = tgt.data
+    ca = me.color_attributes.get("bake") or me.color_attributes.new("bake", "FLOAT_COLOR", "CORNER")
+    me.color_attributes.active_color = ca
+    bpy.ops.object.select_all(action="DESELECT")
+    tgt.select_set(True)
+    bpy.context.view_layer.objects.active = tgt
+    bk = sc.render.bake
+    bk.use_pass_direct = bk.use_pass_indirect = True
+    bk.use_pass_diffuse = bk.use_pass_glossy = bk.use_pass_transmission = bk.use_pass_emit = True
+    sc.cycles.samples = spp
+    sc.cycles.seed = seed
+    bpy.ops.object.bake(type="COMBINED", target="VERTEX_COLORS")
+    a = np.empty(len(me.loops) * 4, np.float32)
+    ca.data.foreach_get("color", a)
+    out = a.reshape(-1, 4)[:, :3].copy()
+    if not np.isfinite(out).all() or out.max() <= 0:
+        raise RuntimeError(f"[{name}] vertex bake came back empty")
+    return out
+
+
 def run_batch(name: str) -> dict:
     st = load_state(name)
     spp = batch_spp(name)
@@ -481,7 +523,9 @@ def run_batch(name: str) -> dict:
     t0 = time.time()
     ensure_scene()
     prepare_env()
-    img = bake_ortho(name, st, spp, seed) if TASKS[name]["kind"] == "ortho" else bake_tex(name, st, spp, seed)
+    kind = TASKS[name]["kind"]
+    bake_fn = {"ortho": bake_ortho, "vcol": bake_vcol}.get(kind, bake_tex)
+    img = bake_fn(name, st, spp, seed)
     acc_p = WORK / name / "acc.npy"
     acc = np.load(acc_p) if acc_p.exists() else np.zeros_like(img, np.float64)
     acc += img.astype(np.float64) * spp
@@ -550,9 +594,20 @@ def preview_jpg(path: Path, rgb: np.ndarray):
     im.save(path, quality=82)
 
 
+def finish_vcol(name: str, st: dict, col: np.ndarray):
+    """Vertex colours need no denoiser at these sample counts: write them with the target mesh."""
+    BAKED.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(BAKED / f"{name}.npz", corner_rgb=col.astype(np.float16))
+    return {"kind": "vcol", "corners": int(len(col)), "max": float(np.percentile(col, 99.9)), "file": f"{name}.npz"}
+
+
 def finish(name: str):
     st = load_state(name)
     acc = np.load(WORK / name / "acc.npy") / max(1, st["spp"])
+    if TASKS[name]["kind"] == "vcol":
+        entry = finish_vcol(name, st, acc.astype(np.float32))
+        _record(name, st, entry)
+        return
     albedo = read_exr(WORK / name / "albedo.exr")
     normal = read_exr(WORK / name / "normal.exr")
     t0 = time.time()
@@ -562,15 +617,26 @@ def finish(name: str):
     if TASKS[name]["kind"] == "ortho":
         write_exr(BAKED / f"{name}_normal.exr", normal, half=True, codec="ZIP")
     preview_jpg(BAKED / f"{name}.jpg", out)
+    w, h = size_of(name)
+    print(f"[{name}] denoised in {time.time() - t0:.0f}s")
+    _record(name, st, {"kind": TASKS[name]["kind"], "size": [w, h], "max": float(np.percentile(out, 99.9)),
+                       "file": f"{name}.exr"})
+
+
+def _record(name: str, st: dict, entry: dict):
+    """Mark the stage done, keep a durable copy of the target mesh, update the manifest."""
+    import shutil
     st["finished"] = st["spp"]
     save_state(name, st)
+    tb = WORK / name / "target.blend"
+    if tb.exists():
+        (BAKED / "targets").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(tb, BAKED / "targets" / f"{name}.blend")
     man_p = BAKED / "manifest.json"
     man = json.loads(man_p.read_text()) if man_p.exists() else {}
-    w, h = size_of(name)
-    man[name] = {"kind": TASKS[name]["kind"], "size": [w, h], "spp": st["spp"], "hash": st["hash"],
-                 "max": float(np.percentile(out, 99.9)), "file": f"{name}.exr"}
+    man[name] = {**entry, "spp": st["spp"], "hash": st["hash"]}
     man_p.write_text(json.dumps(man, indent=1, sort_keys=True) + "\n")
-    print(f"[{name}] finished at {st['spp']} spp (denoise {time.time() - t0:.0f}s) → assets/baked/{name}.exr")
+    print(f"[{name}] finished at {st['spp']} spp → assets/baked/{entry['file']}")
 
 
 # ----------------------------------------------------------------------------- CLI
