@@ -88,7 +88,8 @@ export function buildGraybox(defs: Record<string, Obj>): Group {
   for (const [name, o] of Object.entries(defs)) {
     let m: Mesh | InstancedMesh;
     switch (o.kind) {
-      case "box": m = new Mesh(new BoxGeometry(...(o.size as [number, number, number])), mat(o.color)); break;
+      case "box":
+      case "valance": m = new Mesh(new BoxGeometry(...(o.size as [number, number, number])), mat(o.color)); break;
       case "cyl": m = new Mesh(new CylinderGeometry(o.size[0], o.size[0] * 0.8, o.size[1], 32), mat(o.color, 0.6)); break;
       case "curtain": m = curtain(o); break;
       case "swag": m = swag(o); m.name = name; root.add(m); m.castShadow = true; continue;

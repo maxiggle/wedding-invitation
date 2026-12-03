@@ -79,6 +79,44 @@ def build_backdrop(lay, col):
     return ob
 
 
+def build_valance(lay, col):
+    """Straight, softly pleated satin band across the top: a clean top edge on tall (phone) framings."""
+    c = lay["objects"].get("valance")
+    if not c:
+        return None
+    W, H, _ = c["size"]
+    pleats = c["pleats"]
+    nx, nz = pleats * 10, 12
+    verts, faces, uvs = [], [], []
+    for j in range(nz + 1):
+        t = j / nz                      # 0 hem → 1 top
+        for i in range(nx + 1):
+            u = i / nx
+            ph = u * pleats * 2 * math.pi
+            depth = 0.022 * (0.6 + 0.4 * t) * math.sin(ph) + 0.006 * math.sin(2 * ph + 0.5)
+            hem = 0.012 * (1 - t) ** 6 * math.sin(u * 23.0)   # the hem undulates very slightly
+            verts.append(((u - 0.5) * W, depth, t * H - H / 2 + hem))
+            uvs.append((u * W / 2, t * H / 2))
+    w = nx + 1
+    faces = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(nz) for i in range(nx)]
+    ob = mesh_object("valance", verts, faces, col, mat=M.get("curtain"), uvs=uvs)
+    ob.location = L(c["pos"])
+    s = ob.modifiers.new("Solidify", "SOLIDIFY")
+    s.thickness = 0.004
+    s.offset = 1
+    # Rolled hem: a soft tube along the bottom edge.
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.014, depth=W, location=ob.location + Vector((0, 0.004, -H / 2)),
+                                        rotation=(0, math.radians(90), 0))
+    hem = bpy.context.object
+    for cc in hem.users_collection:
+        cc.objects.unlink(hem)
+    link(hem, col)
+    hem.name = "valance_hem"
+    hem.data.materials.append(M.get("curtain"))
+    hem.data.shade_smooth()
+    return ob
+
+
 def build_swags(lay, col):
     caches = ensure_swags(lay)
     for name, path in caches.items():
@@ -555,6 +593,7 @@ def main():
     print("room…"); build_room(lay, col)
     print("backdrop…"); build_backdrop(lay, col)
     print("swags…"); build_swags(lay, col)
+    print("valance…"); build_valance(lay, col)
     print("rug…"); build_rug(lay, col)
     print("flowers…"); protos = build_flowers(lay, col)
     print("nightstand…"); surface = build_nightstand(lay, col, protos)
