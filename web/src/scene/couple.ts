@@ -36,7 +36,7 @@ export class CoupleBillboard {
         saturation: { value: cfg.couple.saturation },
         texel: { value: new Vector2(1 / img.width, 1 / img.height) },
         wrapColor: { value: new Color("#ffd9a8") },
-        wrapStrength: { value: 0.55 },
+        wrapStrength: { value: 0.22 },
         // Key light direction projected into the photo plane (x right, y up).
         lightUv: { value: new Vector2(-keyLightDir.x, -keyLightDir.y).normalize() },
       },
@@ -55,7 +55,7 @@ export class CoupleBillboard {
           float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
           col = mix(vec3(l), col, saturation);
           // Light wrap: alpha falls off toward the key light → this pixel is an edge facing it.
-          vec2 o = lightUv * texel * 14.0;
+          vec2 o = lightUv * texel * 6.0;
           float edge = clamp(c.a - texture2D(map, vUv + o).a, 0.0, 1.0);
           edge += 0.5 * clamp(c.a - texture2D(map, vUv + o * 2.2).a, 0.0, 1.0);
           col += wrapColor * edge * wrapStrength * (0.35 + l);

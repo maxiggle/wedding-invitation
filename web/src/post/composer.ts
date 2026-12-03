@@ -1,5 +1,5 @@
 import {
-  BlendFunction, BloomEffect, ChromaticAberrationEffect, DepthOfFieldEffect, EffectComposer, EffectPass,
+  BlendFunction, BloomEffect, type Effect, ChromaticAberrationEffect, DepthOfFieldEffect, EffectComposer, EffectPass,
   LUT3DEffect, NoiseEffect, RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect,
 } from "postprocessing";
 import { HalfFloatType, Vector2, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer } from "three";
@@ -41,7 +41,18 @@ export class Post {
     this.composer.addPass(new EffectPass(camera, new SMAAEffect()));
   }
 
-  /** Install the exported grade (.cube → 3D texture) after tone mapping. */
+  /**
+   * Install Blender's exact view transform (exported 3D LUT on a log shaper) in
+   * place of the generic AgX tone mapper, so the web matches the approved stills.
+   */
+  setGrade(grade: Effect) {
+    this.gradePass.dispose();
+    this.composer.removePass(this.gradePass);
+    this.gradePass = new EffectPass(this.camera, this.bloom, grade);
+    this.composer.addPass(this.gradePass, 2);
+  }
+
+  /** Install an extra creative grade (.cube → 3D texture) after tone mapping. */
   setLUT(tex: Texture) {
     this.lut = new LUT3DEffect(tex as never);
     this.gradePass.dispose();

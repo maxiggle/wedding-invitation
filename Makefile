@@ -3,7 +3,7 @@
 BLENDER_PY ?= .venv/bin/python
 PREVIEW_PORT ?= 4173
 
-.PHONY: setup relief card-face scene scene-preview lookdev bake export paths web dev qa placeholders clean
+.PHONY: setup relief card-face scene scene-preview lookdev bake glb compare export paths web dev qa placeholders clean
 
 setup:            ## Python 3.13 venv with Blender (bpy) + Pillow, and web deps
 	uv venv -p 3.13 .venv
@@ -33,8 +33,17 @@ lookdev: scene    ## Cycles look-dev stills + the review sheet (review/m2/lookde
 bake:             ## chunked, resumable Cycles bakes → assets/baked/ (re-run to resume; `bake.py --status`)
 	while true; do $(BLENDER_PY) blender/bake.py --next; rc=$$?; [ $$rc -eq 0 ] || break; done; [ $$rc -eq 3 ]
 
-export:           ## layout + camera paths -> web/public/scene/paths.json (glTF export lands in M3)
+export:           ## layout + camera paths -> web/public/scene/paths.json
 	python3 blender/export.py --paths-only
+
+glb:              ## baked results -> web/public/scene/stage.glb, tex/*.webp, grade.cube/png (run after bakes)
+	$(BLENDER_PY) blender/export_glb.py
+
+compare: web      ## M3: web vs Blender stills, shot for shot -> review/m3/compare.jpg
+	mkdir -p qa/out
+	cd web && npx vite preview --port $(PREVIEW_PORT) --strictPort > ../qa/out/preview.log 2>&1 & echo $$! > qa/out/.preview.pid; \
+	  sleep 2; QA_URL=http://localhost:$(PREVIEW_PORT) QA_PYTHON=$(BLENDER_PY) node qa/compare.ts; status=$$?; \
+	  kill `cat qa/out/.preview.pid` 2>/dev/null; exit $$status
 
 paths: export     ## offline check of every camera move (couple angle, speed)
 	cd web && npm run -s paths

@@ -12,6 +12,8 @@ import { Butterfly } from "./scene/butterfly";
 import { CoupleBillboard } from "./scene/couple";
 import { Doors } from "./scene/doors";
 import { buildGraybox, buildGrayboxLights } from "./scene/graybox";
+import { hideBakedGraybox, loadBakedStage, updateFloretScale, type BakedStage } from "./scene/stage";
+import { GradeEffect, loadGradeLUT, type GradeMeta } from "./post/grade";
 import { longDate, makeCardTexture, makeNamesTexture, NAMES_ASPECT, timeText } from "./scene/textures";
 import { icons } from "./ui/icons";
 import { Sheets, type SheetName } from "./ui/sheets";
@@ -34,6 +36,8 @@ export class App {
   readonly sheets: Sheets;
   private card = new Group();
   private names!: Mesh;
+  private cardText!: Texture;
+  private baked: BakedStage | null = null;
   state: State = "loading";
   tier: Tier;
   private monitor: FrameMonitor;
@@ -103,18 +107,42 @@ export class App {
     requestAnimationFrame(this.loop);
   }
 
-  /** Build the static room. M1: graybox. M3: baked glTF, streamed in stages. */
+  /**
+   * Build the static room: the baked glTF (unlit, lighting from Cycles) with
+   * Blender's grade. While bakes are still landing, graybox stand-ins fill in
+   * for any group not baked yet; `?graybox=1` forces the M1 graybox.
+   */
   async loadStage(onProgress: () => void): Promise<void> {
     const slow = Number(params.get("slow") ?? 0);
     this.stageReady = (async () => {
       if (slow) await new Promise((r) => setTimeout(r, slow));
-      const room = buildGraybox(this.data.graybox);
-      this.scene.add(room);
-      this.scene.add(buildGrayboxLights(v3(this.data.anchors.keyLightDir)));
+      const graybox = buildGraybox(this.data.graybox);
+      // Lights only matter for lit objects: the doors, seal and butterfly (and graybox stand-ins).
+      const lights = buildGrayboxLights(v3(this.data.anchors.keyLightDir));
+      this.scene.add(lights);
+      const baked = params.has("graybox") ? null : await loadBakedStage("/scene/stage.glb", this.cardText, this.tier);
+      if (baked) {
+        this.baked = baked;
+        hideBakedGraybox(graybox, baked.tasks);
+        this.scene.add(baked.group);
+        if (baked.card) this.card.visible = false;     // the baked card replaces the graybox card
+        this.renderer.shadowMap.enabled = false;      // baked shadows; the couple brings its own
+        lights.traverse((o) => { o.castShadow = false; });
+        await this.installGrade().catch((e) => console.warn("grade LUT unavailable", e));
+      }
+      this.scene.add(graybox);
       onProgress();
       this.isStageReady = true;
+      this.resize();
     })();
     return this.stageReady;
+  }
+
+  private async installGrade() {
+    const meta = await fetch("/scene/stage.json").then((r) => r.json()) as { grade?: GradeMeta };
+    if (!meta.grade) return;
+    const lut = await loadGradeLUT("/scene/grade.png", meta.grade);
+    this.post.setGrade(new GradeEffect(lut, meta.grade));
   }
 
   private applyTheme() {
@@ -143,6 +171,7 @@ export class App {
     // Invitation card on a small stand (graybox card body; face text is runtime).
     const { width: cw, height: ch } = this.data.card;
     const faceTex = makeCardTexture(this.cfg, true);
+    this.cardText = makeCardTexture(this.cfg, false);   // text only, laid over the baked card
     const paper = new MeshStandardMaterial({ color: "#f4eee2", roughness: 0.85 });
     const face = new MeshBasicMaterial({ map: faceTex });
     const body = new Mesh(new BoxGeometry(cw, ch, 0.003), [paper, paper, paper, paper, face, paper]);
@@ -353,6 +382,7 @@ export class App {
 
   render(dt: number) {
     this.renderer.info.reset();
+    if (this.baked) updateFloretScale(this.baked.group, this.renderer.domElement.height, this.camera.fov);
     this.post.render(dt);
     if (this.pendingFade) {
       const f = this.el.fade;
@@ -424,6 +454,7 @@ export class App {
   setTier(t: Tier | TierName) {
     this.tier = typeof t === "string" ? TIERS[t] : t;
     this.post.setTier(this.tier);
+    this.baked?.rug?.setCount(this.tier.rugShells);
     this.resize();
     console.info("[quality] tier →", this.tier.name);
   }

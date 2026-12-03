@@ -7,7 +7,14 @@ declare module "postprocessing" {
   export const ToneMappingMode: { AGX: number; ACES_FILMIC: number; NEUTRAL: number };
 
   export class BlendMode { opacity: Uniform<number>; blendFunction: number }
-  export class Effect { blendMode: BlendMode; dispose(): void }
+  export class Effect {
+    constructor(name: string, fragmentShader: string, options?: {
+      uniforms?: Map<string, import("three").Uniform>; defines?: Map<string, string>; blendFunction?: number;
+    });
+    blendMode: BlendMode;
+    uniforms: Map<string, import("three").Uniform>;
+    dispose(): void;
+  }
   export class Pass { enabled: boolean; dispose(): void }
 
   export class EffectComposer {
