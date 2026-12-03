@@ -26,6 +26,14 @@
   "max": 0.4412788152694702,
   "spp": 128
  },
+ "flowers_rearL": {
+  "corners": 248748,
+  "file": "flowers_rearL.npz",
+  "hash": "28385b0ba65b9219",
+  "kind": "vcol",
+  "max": 0.3439280390739441,
+  "spp": 128
+ },
  "nightstand": {
   "file": "nightstand.exr",
   "hash": "6b367917ba98e487",
