@@ -1,4 +1,15 @@
 {
+ "card": {
+  "file": "card.exr",
+  "hash": "01c7209d5cb229a9",
+  "kind": "s2a",
+  "max": 1.1640636920928955,
+  "size": [
+   1024,
+   1440
+  ],
+  "spp": 128
+ },
  "room": {
   "file": "room.exr",
   "hash": "e18ef37bd04154f5",
