@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "tasks": {
+  "room": {
+   "spp": 128,
+   "hash": "e18ef37bd04154f5"
+  }
+ },
+ "grade": {
+  "size": 33,
+  "shaperMin": -10.0,
+  "shaperMax": 6.5,
+  "view": "AgX",
+  "look": "AgX - Base Contrast"
+ },
+ "stats": {
+  "room": {
+   "tris": 38,
+   "verts": 37,
+   "tex": [
+    512,
+    512
+   ],
+   "webp": 5880,
+   "scale": 1.0
+  }
+ }
+}
