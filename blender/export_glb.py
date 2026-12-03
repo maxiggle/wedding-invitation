@@ -426,6 +426,19 @@ def export_lut():
             "view": src.view_settings.view_transform, "look": src.view_settings.look}
 
 
+def compress(src: Path, dst: Path):
+    """Quantize + meshopt-compress with gltf-transform (web devDependency); fall back to the raw file."""
+    import shutil
+    import subprocess
+    cmd = ["npx", "--no-install", "gltf-transform", "meshopt", str(src), str(dst), "--level", "medium"]
+    try:
+        subprocess.run(cmd, cwd=ROOT / "web", check=True, capture_output=True, text=True)
+        print(f"  meshopt: {src.stat().st_size / 1e6:.2f} MB → {dst.stat().st_size / 1e6:.2f} MB")
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        print("  meshopt failed, writing uncompressed:", getattr(e, "stderr", e))
+        shutil.copy2(src, dst)
+
+
 # ----------------------------------------------------------------------------- main
 def main():
     man = json.loads((BAKED / "manifest.json").read_text())
@@ -444,7 +457,9 @@ def main():
         elif info["kind"] == "vcol":
             export_flowers(g, task, info, stats, plume_tex)
         print(f"  {task}: {stats.get(task)}")
-    g.write(WEB / "stage.glb")
+    raw = OUT / "stage_raw.glb"
+    g.write(raw)
+    compress(raw, WEB / "stage.glb")
     grade = export_lut()
     meta = {"version": 1, "tasks": {k: {"spp": v["spp"], "hash": v["hash"]} for k, v in man.items()},
             "grade": grade, "stats": stats}
