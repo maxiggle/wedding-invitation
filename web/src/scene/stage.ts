@@ -12,7 +12,6 @@ export const TASK_OF: Record<string, string> = {
   floor: "room", ceiling: "room", wallL: "room", wallR: "room",
   rug: "rug", backdrop: "backdrop", swagA: "drapes", swagB: "drapes", valance: "drapes",
   standFL_vase: "urns", standFR_vase: "urns", rearL_vase: "urns", rearR_vase: "urns",
-  standFL_flw: "flowers_FL", standFR_flw: "flowers_FR", rearL_flw: "flowers_rearL", rearR_flw: "flowers_rearR",
   nightstand: "nightstand", ns_legs: "nightstand", ns_vase: "nightstand", ns_books: "nightstand", ns_gyp: "flowers_ns",
 };
 

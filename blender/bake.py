@@ -69,11 +69,8 @@ TASKS: dict[str, dict] = {
                  size=(1024, 1024), subsurf=1),
     "nightstand": dict(kind="tex", cull=True, objects=NS_OBJECTS, size=(1024, 1024), subsurf=1),
     "room": dict(kind="tex", cull=True, objects=["floor", "wallL", "wallR", "ceiling"], size=(512, 512)),
-    # Flower arrangements: web-weight meshes with lighting in per-corner vertex colours.
-    "flowers_FL": dict(kind="vcol", arrangement="standFL_flw"),
-    "flowers_FR": dict(kind="vcol", arrangement="standFR_flw"),
-    "flowers_rearL": dict(kind="vcol", arrangement="rearL_flw"),
-    "flowers_rearR": dict(kind="vcol", arrangement="rearR_flw"),
+    # Nightstand gypsophila: a web-weight mesh with lighting in per-corner vertex colours.
+    # (The four stands are photo cut-outs drawn at runtime, not baked.)
     "flowers_ns": dict(kind="vcol", arrangement="ns_gyp"),
 }
 
@@ -665,6 +662,7 @@ def _record(name: str, st: dict, entry: dict):
         shutil.copy2(tb, BAKED / "targets" / f"{name}.blend")
     man_p = BAKED / "manifest.json"
     man = json.loads(man_p.read_text()) if man_p.exists() else {}
+    man = {k: v for k, v in man.items() if k in TASKS}       # drop retired tasks
     man[name] = {**entry, "spp": st["spp"], "hash": st["hash"]}
     man_p.write_text(json.dumps(man, indent=1, sort_keys=True) + "\n")
     print(f"[{name}] finished at {st['spp']} spp → assets/baked/{entry['file']}")

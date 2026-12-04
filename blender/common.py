@@ -53,6 +53,10 @@ def scene_inputs_hash() -> str:
     lay = load_layout()
     parts = [{k: lay[k] for k in ("objects", "card")}, {k: lay["anchors"][k] for k in ("card", "cardNormal", "keyLightDir")}]
     parts += [(BLENDER_DIR / f).read_bytes() for f in SCENE_SOURCES]
+    # Photo flower cut-outs cast shadows into the bakes.
+    for o in lay["objects"].values():
+        if "image" in o:
+            parts.append((ROOT / "web/public/scene" / o["image"]).read_bytes())
     relief = GENERATED / "card_relief.png"
     if relief.exists():
         parts.append(relief.read_bytes())

@@ -12,9 +12,9 @@
    -1.2
   ],
   "frontFlowersR": [
-   1.7,
+   1.45,
    0.85,
-   0.9
+   0.5
   ],
   "card": [
    -1.3,
@@ -65,14 +65,14 @@
  "shots": {
   "S0": {
    "pos": [
+    0.7,
     0.95,
-    0.95,
-    2.1
+    1.7
    ],
    "target": [
-    1.7,
+    1.45,
     0.8,
-    0.9
+    0.5
    ],
    "vfov": 42,
    "bokeh": 3.0,
@@ -300,45 +300,51 @@
   "standFL_vase": {
    "kind": "urn",
    "pos": [
-    -1.7,
+    -1.45,
     0,
-    0.9
+    0.5
    ],
    "height": 0.42,
    "radius": 0.16,
    "color": "#ece5d8"
   },
   "standFL_flw": {
-   "kind": "flowers",
+   "kind": "photoFlowers",
    "pos": [
-    -1.7,
-    0.83,
-    0.9
+    -1.45,
+    0.407,
+    0.5
    ],
-   "height": 0.85,
-   "radius": 0.33,
+   "width": 1.3,
+   "image": "flowers/lily.webp",
+   "mouthV": 0.656,
+   "centreU": 0.537,
+   "flip": false,
    "color": "#f6f3ec"
   },
   "standFR_vase": {
    "kind": "urn",
    "pos": [
-    1.7,
+    1.45,
     0,
-    0.9
+    0.5
    ],
    "height": 0.42,
    "radius": 0.16,
    "color": "#ece5d8"
   },
   "standFR_flw": {
-   "kind": "flowers",
+   "kind": "photoFlowers",
    "pos": [
-    1.7,
-    0.83,
-    0.9
+    1.45,
+    0.407,
+    0.5
    ],
-   "height": 0.85,
-   "radius": 0.33,
+   "width": 1.3,
+   "image": "flowers/lily.webp",
+   "mouthV": 0.656,
+   "centreU": 0.537,
+   "flip": true,
    "color": "#f6f3ec"
   },
   "rearL_vase": {
@@ -353,14 +359,17 @@
    "color": "#ece5d8"
   },
   "rearL_flw": {
-   "kind": "flowers",
+   "kind": "photoFlowers",
    "pos": [
     -0.62,
-    0.72,
+    0.349,
     -1.75
    ],
-   "height": 0.72,
-   "radius": 0.26,
+   "width": 1.2,
+   "image": "flowers/lily.webp",
+   "mouthV": 0.656,
+   "centreU": 0.537,
+   "flip": true,
    "color": "#f6f3ec"
   },
   "rearR_vase": {
@@ -375,14 +384,17 @@
    "color": "#ece5d8"
   },
   "rearR_flw": {
-   "kind": "flowers",
+   "kind": "photoFlowers",
    "pos": [
     0.66,
-    0.72,
+    0.349,
     -1.75
    ],
-   "height": 0.72,
-   "radius": 0.26,
+   "width": 1.2,
+   "image": "flowers/lily.webp",
+   "mouthV": 0.656,
+   "centreU": 0.537,
+   "flip": false,
    "color": "#f6f3ec"
   },
   "nightstand": {

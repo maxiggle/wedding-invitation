@@ -211,22 +211,77 @@ def vase(name, o, col):
     return ob
 
 
+def photo_flowers(name, f, v, cam_pos, col):
+    """A stand's arrangement: the cut-out photo (assets/flowers, see tools/flower_cutout.py) on a
+    card standing in the vase, turned to face the stage camera. Same card as the web runtime
+    (photoFlowers.ts), which turns it toward the live camera. Emissive so it keeps the photo's
+    look; it casts shadows into the bakes but adds no light of its own."""
+    img = bpy.data.images.load(str(ROOT / "web/public/scene" / f["image"]), check_existing=True)
+    w_px, h_px = img.size
+    W = f["width"]
+    Hc = W * h_px / w_px
+    u0, v0 = f["centreU"], f["mouthV"]          # the photo's vase mouth: u from the left, v from the top
+    if f.get("flip"):
+        u0 = 1 - u0
+    # Plane in its own frame (x right, z up), the mouth point at the origin.
+    x0, x1 = -u0 * W, (1 - u0) * W
+    z0, z1 = -(1 - v0) * Hc, v0 * Hc
+    uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    if f.get("flip"):
+        uv = [(1 - a, b) for a, b in uv]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], [], [(0, 1, 2, 3)])
+    lay_uv = me.uv_layers.new(name="UVMap")
+    for i, lp in enumerate(me.loops):
+        lay_uv.data[i].uv = uv[lp.vertex_index]
+    ob = bpy.data.objects.new(name, me)
+    col.objects.link(ob)
+    mouth = L(f["pos"])
+    to_cam = Vector((cam_pos.x - mouth.x, cam_pos.y - mouth.y, 0)).normalized()
+    ob.rotation_euler = (0, 0, math.atan2(to_cam.x, -to_cam.y))   # local -y faces the camera, +x to its right
+    ob.location = mouth + to_cam * (v["radius"] * 0.6)      # leaves hang in front of the vase
+    m = bpy.data.materials.get("photo_" + f["image"]) or _photo_material("photo_" + f["image"], img)
+    me.materials.append(m)
+    ray_visibility(ob, camera=True, diffuse=False, glossy=False, transmission=False, shadow=True, scatter=False)
+    return ob
+
+
+def _photo_material(name, img):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    for nd in list(nt.nodes):
+        if nd.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(nd)
+    ti = nt.nodes.new("ShaderNodeTexImage")
+    ti.image = img
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = PHOTO_FLOWER_EXPOSURE
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(ti.outputs["Color"], em.inputs["Color"])
+    nt.links.new(ti.outputs["Alpha"], mix.inputs["Fac"])
+    nt.links.new(tr.outputs["BSDF"], mix.inputs[1])
+    nt.links.new(em.outputs["Emission"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], nt.nodes["Material Output"].inputs["Surface"])
+    return m
+
+
+PHOTO_FLOWER_EXPOSURE = 0.9     # = photoFlowers.ts EXPOSURE
+
+
 def build_flowers(lay, col):
     o = lay["objects"]
     proto_col = collection("flower_protos")
     proto_col.hide_render = True
     proto_col.hide_viewport = True
     protos = F.Protos(proto_col)
-    dens = 0.7 if PREVIEW else 1.0
-    n = 0
+    cam = L(lay["shots"]["S2"]["pos"])
     for vs, flw in (("standFL_vase", "standFL_flw"), ("standFR_vase", "standFR_flw"),
                     ("rearL_vase", "rearL_flw"), ("rearR_vase", "rearR_flw")):
-        v = o[vs]
-        vase(vs, v, col)
-        f = o[flw]
-        mouth = L(v["pos"]) + Vector((0, 0, v["height"] * 0.97))
-        n += F.upright(protos, col, mouth, f["height"], f["radius"], seed=hash_name(flw), density=dens)
-    print(f"  arrangements: {n} blooms placed")
+        vase(vs, o[vs], col)
+        photo_flowers(flw, o[flw], o[vs], cam, col)
+    print("  arrangements: 4 photo stands")
     return protos
 
 

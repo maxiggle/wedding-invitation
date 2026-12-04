@@ -10,6 +10,7 @@ import { Post } from "./post/composer";
 import { FrameMonitor, initialTier, TIERS, type Tier, type TierName } from "./post/tiers";
 import { Butterfly } from "./scene/butterfly";
 import { CoupleBillboard } from "./scene/couple";
+import { PhotoFlowers } from "./scene/photoFlowers";
 import { Doors } from "./scene/doors";
 import { buildGraybox, buildGrayboxLights } from "./scene/graybox";
 import { hideBakedGraybox, loadBakedStage, updateFloretScale, type BakedStage } from "./scene/stage";
@@ -32,6 +33,7 @@ export class App {
   readonly post: Post;
   readonly doors: Doors;
   couple!: CoupleBillboard;
+  photoFlowers: PhotoFlowers | null = null;
   readonly butterfly: Butterfly;
   readonly sheets: Sheets;
   private card = new Group();
@@ -131,6 +133,8 @@ export class App {
         await this.installGrade().catch((e) => console.warn("grade LUT unavailable", e));
       }
       this.scene.add(graybox);
+      this.photoFlowers = await PhotoFlowers.load(this.data.graybox).catch((e) => { console.warn("flower photos unavailable", e); return null; });
+      if (this.photoFlowers) this.scene.add(this.photoFlowers.group);
       onProgress();
       this.isStageReady = true;
       this.resize();
@@ -372,6 +376,7 @@ export class App {
     this.butterfly.update(this.time);
     this.post.applyLens(this.director.out);
     this.camera.updateMatrixWorld();
+    this.photoFlowers?.update(this.camera.position);
     this.updateAnchors();
     const p = this.camera.position, t = this.director.out.target;
     if (this.manual) {
