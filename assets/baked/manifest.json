@@ -1,9 +1,9 @@
 {
  "backdrop": {
   "file": "backdrop.exr",
-  "hash": "3b1011a03e4ca4fc",
+  "hash": "a6464f02e546b441",
   "kind": "tex",
-  "max": 2.355059862136841,
+  "max": 3.2818381786346436,
   "size": [
    2048,
    1024
@@ -12,9 +12,9 @@
  },
  "card": {
   "file": "card.exr",
-  "hash": "01c7209d5cb229a9",
+  "hash": "d3b17ae7538b8ca8",
   "kind": "s2a",
-  "max": 1.1640636920928955,
+  "max": 2.1081490516662598,
   "size": [
    1024,
    1440
@@ -23,60 +23,28 @@
  },
  "drapes": {
   "file": "drapes.exr",
-  "hash": "41d8479359137e62",
+  "hash": "0cfa56fe229a3e89",
   "kind": "tex",
-  "max": 3.91140079498291,
+  "max": 6.19433069229126,
   "size": [
    2048,
    2048
   ],
   "spp": 128
  },
- "flowers_FL": {
-  "corners": 566350,
-  "file": "flowers_FL.npz",
-  "hash": "76959d1fffbab144",
-  "kind": "vcol",
-  "max": 0.9152146577835083,
-  "spp": 128
- },
- "flowers_FR": {
-  "corners": 554144,
-  "file": "flowers_FR.npz",
-  "hash": "fe24210761c2fe91",
-  "kind": "vcol",
-  "max": 0.44920918345451355,
-  "spp": 128
- },
  "flowers_ns": {
   "corners": 80928,
   "file": "flowers_ns.npz",
-  "hash": "ba0c88a765e372da",
+  "hash": "b7f4082dcaa71409",
   "kind": "vcol",
-  "max": 0.361456960439682,
-  "spp": 128
- },
- "flowers_rearL": {
-  "corners": 245208,
-  "file": "flowers_rearL.npz",
-  "hash": "95714c6b7e68f08e",
-  "kind": "vcol",
-  "max": 0.3469006419181824,
-  "spp": 128
- },
- "flowers_rearR": {
-  "corners": 231466,
-  "file": "flowers_rearR.npz",
-  "hash": "8fc33ab60b6a9244",
-  "kind": "vcol",
-  "max": 1.0394123792648315,
+  "max": 1.3109862804412842,
   "spp": 128
  },
  "nightstand": {
   "file": "nightstand.exr",
-  "hash": "6b367917ba98e487",
+  "hash": "caf97739f622fd66",
   "kind": "tex",
-  "max": 0.4918224811553955,
+  "max": 1.3564188480377197,
   "size": [
    1024,
    1024
@@ -85,9 +53,9 @@
  },
  "room": {
   "file": "room.exr",
-  "hash": "e18ef37bd04154f5",
+  "hash": "615f3d949d444006",
   "kind": "tex",
-  "max": 0.9622250199317932,
+  "max": 2.5807714462280273,
   "size": [
    512,
    512
@@ -96,9 +64,9 @@
  },
  "rug": {
   "file": "rug.exr",
-  "hash": "1e46417b12fa9e8c",
+  "hash": "d93897a0002994e8",
   "kind": "ortho",
-  "max": 0.7012142539024353,
+  "max": 2.196603298187256,
   "size": [
    2048,
    779
@@ -107,9 +75,9 @@
  },
  "urns": {
   "file": "urns.exr",
-  "hash": "e6ac20a9c006c711",
+  "hash": "cb32e54808d3be0a",
   "kind": "tex",
-  "max": 0.6728687286376953,
+  "max": 1.7321633100509644,
   "size": [
    1024,
    1024

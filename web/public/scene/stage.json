@@ -3,51 +3,35 @@
  "tasks": {
   "backdrop": {
    "spp": 128,
-   "hash": "3b1011a03e4ca4fc"
+   "hash": "a6464f02e546b441"
   },
   "card": {
    "spp": 128,
-   "hash": "01c7209d5cb229a9"
+   "hash": "d3b17ae7538b8ca8"
   },
   "drapes": {
    "spp": 128,
-   "hash": "41d8479359137e62"
-  },
-  "flowers_FL": {
-   "spp": 128,
-   "hash": "76959d1fffbab144"
-  },
-  "flowers_FR": {
-   "spp": 128,
-   "hash": "fe24210761c2fe91"
+   "hash": "0cfa56fe229a3e89"
   },
   "flowers_ns": {
    "spp": 128,
-   "hash": "ba0c88a765e372da"
-  },
-  "flowers_rearL": {
-   "spp": 128,
-   "hash": "95714c6b7e68f08e"
-  },
-  "flowers_rearR": {
-   "spp": 128,
-   "hash": "8fc33ab60b6a9244"
+   "hash": "b7f4082dcaa71409"
   },
   "nightstand": {
    "spp": 128,
-   "hash": "6b367917ba98e487"
+   "hash": "caf97739f622fd66"
   },
   "room": {
    "spp": 128,
-   "hash": "e18ef37bd04154f5"
+   "hash": "615f3d949d444006"
   },
   "rug": {
    "spp": 128,
-   "hash": "1e46417b12fa9e8c"
+   "hash": "d93897a0002994e8"
   },
   "urns": {
    "spp": 128,
-   "hash": "e6ac20a9c006c711"
+   "hash": "cb32e54808d3be0a"
   }
  },
  "grade": {
@@ -65,8 +49,8 @@
     2048,
     1024
    ],
-   "webp": 45110,
-   "scale": 2.357
+   "webp": 50954,
+   "scale": 3.281
   },
   "card": {
    "tris": 176,
@@ -75,58 +59,34 @@
     1024,
     1440
    ],
-   "webp": 31606,
-   "scale": 1.165
+   "webp": 26270,
+   "scale": 2.107
   },
   "drapes": {
    "tris": 39980,
-   "verts": 25693,
+   "verts": 31126,
    "tex": [
     2048,
     2048
    ],
-   "webp": 76844,
-   "scale": 3.912
-  },
-  "flowers_FL": {
-   "solid_tris": 126756,
-   "pampas_tris": 1200,
-   "florets": 25916,
-   "scale": 1.0
-  },
-  "flowers_FR": {
-   "solid_tris": 127796,
-   "pampas_tris": 1200,
-   "florets": 24726,
-   "scale": 1.0
+   "webp": 446992,
+   "scale": 6.195
   },
   "flowers_ns": {
    "solid_tris": 0,
    "pampas_tris": 0,
    "florets": 6744,
-   "scale": 1.0
-  },
-  "flowers_rearL": {
-   "solid_tris": 58788,
-   "pampas_tris": 720,
-   "florets": 10531,
-   "scale": 1.0
-  },
-  "flowers_rearR": {
-   "solid_tris": 57260,
-   "pampas_tris": 720,
-   "florets": 9647,
-   "scale": 1.002
+   "scale": 1.235
   },
   "nightstand": {
-   "tris": 5037,
-   "verts": 3749,
+   "tris": 5130,
+   "verts": 3779,
    "tex": [
     1024,
     1024
    ],
-   "webp": 58402,
-   "scale": 1.0
+   "webp": 69850,
+   "scale": 1.356
   },
   "room": {
    "tris": 38,
@@ -135,27 +95,27 @@
     512,
     512
    ],
-   "webp": 5880,
-   "scale": 1.0
+   "webp": 5944,
+   "scale": 2.58
   },
   "rug": {
    "tex": [
     2048,
     779
    ],
-   "webp": 420020,
-   "normal_webp": 914864,
-   "scale": 1.0
+   "webp": 493080,
+   "normal_webp": 889732,
+   "scale": 2.195
   },
   "urns": {
-   "tris": 27424,
-   "verts": 16658,
+   "tris": 19314,
+   "verts": 11801,
    "tex": [
     1024,
     1024
    ],
-   "webp": 62550,
-   "scale": 1.0
+   "webp": 64846,
+   "scale": 1.733
   }
  }
 }
